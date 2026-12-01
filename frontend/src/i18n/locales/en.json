@@ -1,0 +1,378 @@
+{
+  "schedule": {"title":"Resident appointments","help":"Select a service and date to open appointments from 09:00 to 17:00 Shymkent time. Select a time to see its bookings.","empty":"Your department has no appointment services yet.","date":"Appointment date","occupancy":"Booked / total places"},
+  "personnel": {"title":"Department staff","department":"Department","name":"Full name","password":"Password","role":"Role","staff":"Staff member","head":"Department head","order":"Appointment order number and date","add":"Create account","saved":"Account created","failed":"Check the form and your access."},
+  "app": {
+    "name": "Smart Shymkent",
+    "footer": "Smart Shymkent — a municipal services platform for the city of Shymkent."
+  },
+  "nav": {
+    "trackComplaint": "Track a complaint",
+    "profile": "My profile",
+    "logout": "Log out",
+    "login": "Log in",
+    "register": "Register",
+    "dashboard": "Dashboard",
+    "complaints": "Complaints",
+    "tasks": "Tasks",
+    "appointments": "Appointments",
+    "map": "Map",
+    "admin": "Administration",
+    "submitComplaint": "Report an issue",
+    "myComplaints": "My complaints",
+    "assistant": "Assistant",
+    "openData": "Open Data",
+    "bookAppointment": "Book an appointment",
+    "fleet": "Fleet",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "common": {
+    "retry": "Retry",
+    "downloadError": "Download failed",
+    "staleFleet": "Vehicle positions could not be refreshed.",
+    "loading": "Loading…",
+    "comingSoon": "This screen is not built yet — see the project roadmap for which phase covers it."
+  },
+  "theme": {
+    "toggle": "Toggle light or dark theme",
+    "light": "Switch to light theme",
+    "dark": "Switch to dark theme"
+  },
+  "home": {
+    "title": "Welcome to Smart Shymkent",
+    "welcomeBack": "Welcome back, {{name}}.",
+    "welcomeAnonymous": "Report an issue, track an existing complaint, or book an appointment with the city.",
+    "subtitle": "A single place to reach every municipal service in Shymkent.",
+    "heroEyebrow": "City of Shymkent · municipal services",
+    "actionsTitle": "What would you like to do?",
+    "actions": {
+      "submitComplaint": {
+        "title": "Report an issue",
+        "desc": "Pothole, broken streetlight, uncollected waste — submit in a minute, anonymously if you prefer."
+      },
+      "trackComplaint": {
+        "title": "Track a complaint",
+        "desc": "Look up status and history by reference number or anonymous code."
+      },
+      "map": {
+        "title": "City map",
+        "desc": "See reported issues across Shymkent's districts on a live map."
+      },
+      "assistant": {
+        "title": "Ask the assistant",
+        "desc": "Get instant answers about municipal services, documents, and working hours."
+      },
+      "openData": {
+        "title": "Open data",
+        "desc": "Browse public city datasets, computed live from current data."
+      },
+      "myComplaints": {
+        "title": "My complaints",
+        "desc": "Track everything you've reported and rate how it was handled."
+      },
+      "bookAppointment": {
+        "title": "Book an appointment",
+        "desc": "Reserve a time slot at a service center and get a QR code — no waiting in line."
+      }
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "role": "Role",
+    "mfaStatus": "Two-factor authentication",
+    "mfaEnabled": "Enabled",
+    "mfaDisabled": "Not enabled"
+  },
+  "auth": {
+    "verification": {
+      "title": "Email verification",
+      "pending": "Verifying your email…",
+      "success": "Email verified. You can now sign in.",
+      "invalid": "This link has expired or is invalid."
+    },
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "fullName": "Full name",
+      "phoneOptional": "Phone (optional)",
+      "confirmPassword": "Confirm password",
+      "newPassword": "New password"
+    },
+    "errors": {
+      "invalidCredentials": "Invalid email or password.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "registrationFailed": "Could not create your account. The email or phone number may already be registered.",
+      "fullNameRequired": "Enter your full name.",
+      "passwordPolicy": "Password must be at least 10 characters and include an upper-case letter, a lower-case letter, a digit, and a special character.",
+      "passwordMismatch": "Passwords do not match.",
+      "resetLinkInvalid": "This password reset link is invalid or has expired."
+    },
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "forgotPassword": "Forgot your password?",
+      "registerCta": "Don't have an account? Register"
+    },
+    "mfa": {
+      "title": "Enter your authentication code",
+      "description": "Open your authenticator app and enter the current 6-digit code.",
+      "verify": "Verify"
+    },
+    "register": {
+      "submitted": "Registration submitted",
+      "nextStep": "If email verification is required, open the link in your email. Then sign in.",
+      "title": "Create an account",
+      "submit": "Create account",
+      "loginCta": "Already have an account? Log in"
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "submit": "Send reset link",
+      "checkEmail": "If an account exists for that email, a reset link has been sent."
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "submit": "Set new password"
+    },
+    "mfaSetup": {
+      "title": "Set up two-factor authentication",
+      "description": "Staff accounts require two-factor authentication. Scan the QR code below with an authenticator app (e.g. Google Authenticator, Authy), then enter the 6-digit code it shows.",
+      "qrAlt": "QR code for authenticator app enrollment",
+      "manualEntry": "Can't scan the code? Enter this key manually",
+      "codeLabel": "6-digit code",
+      "confirm": "Confirm and continue",
+      "enrollFailed": "Could not start MFA enrollment. Please try logging in again.",
+      "verifyFailed": "That code was not accepted. Please try again."
+    }
+  },
+  "placeholders": {
+    "submitComplaint": "Submit a complaint",
+    "trackComplaint": "Track a complaint",
+    "myComplaints": "My complaints",
+    "publicMap": "City map",
+    "aiAssistant": "Shymkent AI",
+    "bookAppointment": "Book an appointment",
+    "dashboard": "Dashboard",
+    "complaintQueue": "Complaint queue",
+    "taskQueue": "Tasks",
+    "staffAvailability": "Appointments",
+    "internalMap": "Operational map",
+    "admin": "Administration",
+    "notFound": "Page not found"
+  },
+  "complaints": {
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "category": "Category",
+      "categoryAuto": "— let AI decide —",
+      "district": "District",
+      "districtNone": "— not specified —",
+      "address": "Address",
+      "location": "Location",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "useMyLocation": "Use my location",
+      "attachment": "Photo (optional)"
+    },
+    "submit": {
+      "subtitle": "Report a city problem — a pothole, a broken streetlight, uncollected waste, and more. You can submit anonymously.",
+      "errors": {
+        "required": "Title and description are required.",
+        "attachmentFailed": "The complaint was submitted, but the photo could not be uploaded.",
+        "failed": "Could not submit your complaint. Please try again."
+      },
+      "submitCta": "Submit complaint",
+      "successTitle": "Complaint submitted",
+      "referenceLabel": "Reference number",
+      "tokenLabel": "Anonymous tracking code",
+      "tokenHint": "Save this code — it is the only way to track an anonymous complaint. It will not be shown again.",
+      "aiSuggestionLabel": "AI-suggested category",
+      "trackCta": "Track this complaint",
+      "another": "Submit another"
+    },
+    "track": {
+      "subtitle": "Look up a complaint by its reference number, or by the anonymous tracking code you received when submitting.",
+      "byReference": "By reference number",
+      "byToken": "By anonymous code",
+      "referenceLabel": "Reference number",
+      "tokenLabel": "Anonymous tracking code",
+      "searchCta": "Search",
+      "notFound": "No complaint found for that value.",
+      "submittedAt": "Submitted",
+      "updatedAt": "Last updated",
+      "resolutionNote": "Resolution note",
+      "history": "Status history",
+      "attachments": "Attachments",
+      "attachmentsLoginHint": "Log in to view attachments."
+    },
+    "mine": {
+      "empty": "You haven't submitted any complaints yet.",
+      "reference": "Reference",
+      "status": "Status",
+      "createdAt": "Submitted",
+      "rateTitle": "Rate how this was handled",
+      "ratingComment": "Comment (optional)",
+      "submitRating": "Submit rating",
+      "yourRating": "Your rating"
+    },
+    "queue": {
+      "empty": "No complaints match these filters.",
+      "updateStatus": "Update status",
+      "notePlaceholder": "Note (optional)",
+      "updateCta": "Update"
+    }
+  },
+  "map": {
+    "subtitle": "All geolocated complaints across the city, plus district boundaries.",
+    "allStatuses": "All statuses",
+    "allCategories": "All categories",
+    "legendTitle": "Legend"
+  },
+  "assistant": {
+    "subtitle": "Shymkent AI helps with city-service questions and everyday tasks. Verify official details with staff.",
+    "empty": "Ask “How do I file a complaint?” or “Help me draft a request.” Never share passwords or sensitive records.",
+    "escalated": "I'm not fully confident in this answer — a staff member can help further.",
+    "error": "Something went wrong. Please try again.",
+    "inputPlaceholder": "Type your question…",
+    "send": "Send",
+    "newChat": "New chat",
+    "typing": "The assistant is typing…",
+    "restoring": "Restoring your conversation…",
+    "disclaimer": "Shymkent AI may make mistakes. Verify official details and never share confidential information.",
+    "suggestion1": "How do I report a problem in the city?",
+    "suggestion2": "Help me draft a request to city services",
+    "suggestion3": "Explain how appointment booking works"
+  },
+  "opendata": {
+    "datasets": {
+      "complaints-by-district": {
+        "title": "Complaints by district",
+        "description": "Number of resident complaints by city district."
+      },
+      "complaints-by-category": {
+        "title": "Complaints by category",
+        "description": "Number of complaints in each category."
+      },
+      "department-performance": {
+        "title": "Department performance",
+        "description": "Resolution times and resolved complaints by department."
+      },
+      "city-districts": {
+        "title": "City districts",
+        "description": "Administrative district boundaries in GeoJSON format."
+      },
+      "municipal-fleet": {
+        "title": "Municipal fleet",
+        "description": "Municipal vehicles by type and department."
+      }
+    },
+    "title": "Open Data Shymkent",
+    "subtitle": "Public city datasets — always computed live from current data, never a stale export.",
+    "download": "Download JSON",
+    "featureCount": "{{count}} features",
+    "rows": "{{count}} rows",
+    "pickPrompt": "Select a dataset above to preview it and download the raw JSON.",
+    "noRows": "This dataset has no rows right now.",
+    "value": "Value",
+    "copy": "Copy",
+    "copied": "Copied",
+    "frequency": {
+      "REALTIME": "Realtime",
+      "DAILY": "Daily",
+      "WEEKLY": "Weekly",
+      "MONTHLY": "Monthly"
+    },
+    "categories": {
+      "complaints": "Complaints",
+      "performance": "Performance",
+      "geography": "Geography",
+      "transport": "Transport"
+    }
+  },
+  "dashboard": {
+    "loadFailed": "Could not load dashboard data.",
+    "totalComplaints": "Total complaints",
+    "openComplaints": "Open complaints",
+    "resolvedComplaints": "Resolved complaints",
+    "totalTasks": "Total tasks",
+    "openTasks": "Open tasks",
+    "byStatus": "By status",
+    "byCategory": "By category",
+    "byDistrict": "By district",
+    "resolutionByDepartment": "Resolution time by department",
+    "department": "Department",
+    "avgResolutionHours": "Avg. resolution (hours)",
+    "resolvedCount": "Resolved",
+    "trendTitle": "Complaints per month (last 6 months)",
+    "forecastTitle": "AI forecast (next months)",
+    "forecastQuality": "Data quality",
+    "allDepartments": "All departments"
+  },
+  "tasks": {
+    "createCta": "New task",
+    "chooseDepartment": "— choose a department —",
+    "createSubmit": "Create task",
+    "empty": "No tasks match these filters.",
+    "slaDueAt": "Due",
+    "assignTitle": "Assign",
+    "chooseAssignee": "— choose a staff member —",
+    "assignCta": "Assign",
+    "noStaff": "No staff found in this department.",
+    "updateStatusTitle": "Update status",
+    "reasonPlaceholder": "Reason (optional)",
+    "updateStatusCta": "Update",
+    "commentsTitle": "Comments",
+    "noComments": "No comments yet.",
+    "commentPlaceholder": "Write a comment…",
+    "commentCta": "Add"
+  },
+  "appointments": {
+    "book": {
+      "subtitle": "Choose a service, pick an available time slot, and get a QR code — no waiting in line.",
+      "serviceLabel": "Service",
+      "chooseService": "— choose a service —",
+      "minutes": "min",
+      "availableSlots": "Available time slots",
+      "noSlots": "No available slots for this service right now.",
+      "dateTime": "Date & time",
+      "availability": "Availability",
+      "bookCta": "Book",
+      "failed": "Could not book this slot. It may have just been taken — please try another.",
+      "confirmedTitle": "Appointment booked",
+      "referenceLabel": "Reference code",
+      "qrHint": "Show this QR code at the front desk when you arrive."
+    },
+    "staff": {
+      "daysAhead": "Days ahead",
+      "capacityPerSlot": "Capacity per slot",
+      "generateCta": "Generate slots",
+      "generated": "{{count}} slots created.",
+      "generateFailed": "Could not generate slots.",
+      "bookingsTitle": "Bookings",
+      "selectSlotHint": "Select a time slot to see its bookings.",
+      "noBookings": "No bookings for this slot.",
+      "checkIn": "Check in",
+      "noShow": "No-show",
+      "complete": "Complete"
+    }
+  },
+  "fleet": {
+    "title": "Fleet monitoring",
+    "subtitle": "Live positions of municipal vehicles (garbage trucks, road maintenance, water service).",
+    "legendTitle": "Vehicle types",
+    "types": {
+      "GARBAGE_TRUCK": "Garbage truck",
+      "ROAD_MAINTENANCE": "Road maintenance",
+      "WATER_SERVICE": "Water service",
+      "INSPECTION": "Inspection",
+      "OTHER": "Other"
+    },
+    "plate": "Plate number",
+    "status": "Status",
+    "speed": "Speed",
+    "updatedAt": "Last update"
+  }
+}

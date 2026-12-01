@@ -1,0 +1,121 @@
+spring:
+  application:
+    name: smart-shymkent-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:prod}
+
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_STARTTLS:true}
+          connectiontimeout: 3000
+          timeout: 5000
+          writetimeout: 5000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: public
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    placeholders:
+      # Consumed by V4__init_notify_audit_config.sql to create the least-privilege
+      # runtime role without hardcoding a password in a committed SQL file.
+      appPassword: ${DB_APP_PASSWORD:changeme_dev_only}
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 25MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+app:
+  security:
+    behind-trusted-proxy: ${BEHIND_TRUSTED_PROXY:false}
+    cookie-secure: ${COOKIE_SECURE:true}
+    jwt:
+      access-token-ttl-minutes-staff: 30
+      access-token-ttl-hours-citizen: 24
+      refresh-token-ttl-days: 30
+      private-key: ${JWT_PRIVATE_KEY:}
+      public-key: ${JWT_PUBLIC_KEY:}
+    lockout:
+      max-attempts: 5
+      window-minutes: 15
+      lockout-minutes: 30
+    password:
+      min-length: 10
+    mfa:
+      issuer: SmartShymkent
+      encryption-key: ${MFA_ENCRYPTION_KEY:}
+      required-roles: DEPARTMENT_STAFF,DEPARTMENT_HEAD,CITY_EXECUTIVE,SYSTEM_ADMINISTRATOR,GIS_ANALYST,KNOWLEDGE_CURATOR
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  ai:
+    provider: ${AI_PROVIDER:openai}                        # openai | gemini | anthropic
+    api-key: ${AI_PROVIDER_API_KEY:}                      # legacy Gemini / Anthropic secret
+    openai-api-key: ${OPENAI_API_KEY:}                   # OpenAI secret; server only
+    openai-base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1/responses}
+    agent-name: ${AI_AGENT_NAME:Shymkent AI}
+    gemini-base-url: ${AI_GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
+    anthropic-base-url: ${AI_ANTHROPIC_BASE_URL:https://api.anthropic.com/v1/messages}
+    anthropic-version: ${AI_ANTHROPIC_VERSION:2023-06-01}
+    chat-model: ${AI_CHAT_MODEL:gpt-4.1-mini}              # set to a model your account can access
+    embedding-model: ${AI_EMBEDDING_MODEL:text-embedding-004}
+    max-tokens: ${AI_MAX_TOKENS:1024}
+    max-history-messages: ${AI_MAX_HISTORY_MESSAGES:10}
+  notification:
+    email-enabled: ${MAIL_ENABLED:false}
+    email-verification-required: ${EMAIL_VERIFICATION_REQUIRED:false}
+    from: ${MAIL_FROM:no-reply@example.invalid}
+    public-url: ${PUBLIC_URL:http://localhost:5173}
+  sla:
+    default-hours: ${SLA_DEFAULT_HOURS:72}
+    cron: ${SLA_SCAN_CRON:0 0 * * * *}
+  filestorage:
+    backend: ${FILESTORAGE_BACKEND:local}
+    local-root: ${FILESTORAGE_LOCAL_ROOT:./data/attachments}
+    malware-scan-enabled: ${MALWARE_SCAN_ENABLED:false}
+    clamav-host: ${CLAMAV_HOST:clamav}
+    clamav-port: ${CLAMAV_PORT:3310}
+    signed-url-ttl-minutes: 10
+
+i18n:
+  default-locale: kk
+  supported-locales: kk,ru,en
+
+logging:
+  level:
+    root: INFO
+    kz.shymkent.smartcity: INFO

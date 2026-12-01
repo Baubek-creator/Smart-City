@@ -1,0 +1,39 @@
+package kz.shymkent.smartcity.complaint.application;
+
+import kz.shymkent.smartcity.complaint.domain.ComplaintStatus;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+/** Read model assembled by {@link GetComplaintDetailUseCase} -- returned directly as the
+ *  HTTP response body by {@code ComplaintController} (same convention as
+ *  {@code user.application.UserProfile}), so there is no separate presentation-layer
+ *  response DTO duplicating these fields. */
+public record ComplaintDetail(
+        UUID id,
+        String referenceNumber,
+        String title,
+        String description,
+        ComplaintStatus status,
+        String categoryCode,
+        UUID departmentId,
+        UUID districtId,
+        Double latitude,
+        Double longitude,
+        String addressText,
+        boolean anonymous,
+        Short rating,
+        String ratingComment,
+        String resolutionNote,
+        Instant createdAt,
+        Instant updatedAt,
+        List<StatusHistoryItem> history,
+        List<AttachmentItem> attachments
+) {
+    public record StatusHistoryItem(ComplaintStatus fromStatus, ComplaintStatus toStatus, String note, Instant changedAt) {
+    }
+
+    public record AttachmentItem(UUID id, String fileName, String contentType, long sizeBytes, Instant createdAt) {
+    }
+}

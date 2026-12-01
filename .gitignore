@@ -1,0 +1,41 @@
+# Environment / secrets
+.env
+.env.local
+*.pem
+infrastructure/docker/certs/*.crt
+infrastructure/docker/certs/*.key
+
+# Backend (Gradle / Java)
+backend/build/
+backend/.gradle/
+backend/data/
+!backend/gradle/wrapper/gradle-wrapper.jar
+*.class
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/test-results/
+frontend/playwright-report/
+frontend/dist/
+frontend/dist-ssr/
+frontend/*.local
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+Thumbs.db
+
+# Local runtime data
+/data/
+/backups/
+*.dump
+*.sql.gz

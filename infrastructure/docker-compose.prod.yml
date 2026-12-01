@@ -1,0 +1,126 @@
+# Production stack (roadmap Phase 15). Standalone -- does NOT read docker-compose.override.yml.
+#
+# Run from the repository root:
+#   docker compose -f infrastructure/docker-compose.prod.yml --env-file .env up -d --build
+#
+# Prerequisites documented in infrastructure/runbooks (see docs/runbooks/):
+#   - Real JWT_PRIVATE_KEY / JWT_PUBLIC_KEY (never the dev ephemeral-key fallback).
+#   - A real TLS certificate (Let's Encrypt via Certbot) at the paths mounted below,
+#     and the HTTPS server block in infrastructure/docker/nginx.conf uncommented.
+#   - DB_APP_PASSWORD / DB_PASSWORD set to real, unique secrets.
+name: smart-shymkent-prod
+
+services:
+  postgres:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/postgres.Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - clamav_data:/var/lib/clamav
+
+  backend:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY must be set in production}
+      JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY must be set in production}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?MFA_ENCRYPTION_KEY must be set in production}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS must be set in production}
+      AI_PROVIDER: ${AI_PROVIDER:-local}
+      AI_CHAT_MODEL: ${AI_CHAT_MODEL:-gpt-4.1-mini}
+      BEHIND_TRUSTED_PROXY: "true"
+      COOKIE_SECURE: "true"
+      MALWARE_SCAN_ENABLED: "true"
+      CLAMAV_HOST: clamav
+      MAIL_ENABLED: "true"
+      MAIL_HOST: ${MAIL_HOST:?MAIL_HOST required for password reset email}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USER: ${MAIL_USER:?MAIL_USER required}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:?MAIL_PASSWORD required}
+      MAIL_FROM: ${MAIL_FROM:?MAIL_FROM required}
+      PUBLIC_URL: ${PUBLIC_URL:?PUBLIC_URL required}
+      AI_PROVIDER_API_KEY: ${AI_PROVIDER_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1/responses}
+      AI_AGENT_NAME: ${AI_AGENT_NAME:-Shymkent AI}
+      FILESTORAGE_LOCAL_ROOT: /app/data/attachments
+    volumes:
+      - backend_attachments:/app/data/attachments
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+      target: production
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Let's Encrypt output, or any cert/key pair -- must match the paths used in the
+      # (uncommented, for prod) HTTPS server block of infrastructure/docker/nginx.conf.
+      - ${TLS_CERT_DIR:?TLS_CERT_DIR must point to valid certificates}:/etc/nginx/certs:ro
+      - ./docker/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: ${DB_NAME}
+    volumes:
+      - ${BACKUP_DIR:?BACKUP_DIR must be set to a persistent host directory}:/backups
+      - backend_attachments:/attachments:ro
+      - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
+      - ./scripts/restore.sh:/usr/local/bin/restore.sh:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do /bin/sh /usr/local/bin/backup.sh && sleep 86400 || sleep 300; done"]
+
+volumes:
+  postgres_data:
+  clamav_data:
+  backend_attachments:
