@@ -70,6 +70,8 @@ export default function ComplaintQueuePage() {
       .finally(() => setLoading(false));
   }
 
+  // Changing the language must not reload the list.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(load, [statusFilter, departmentFilter, page, isCitywide]);
 
   async function toggleExpand(id: string) {

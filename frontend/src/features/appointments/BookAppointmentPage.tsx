@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { errorMessage } from '../../api/errors';
 import * as referenceDataApi from '../referencedata/referenceDataApi';
 import type { MunicipalServiceOption } from '../referencedata/referenceDataApi';
 import * as appointmentsApi from './appointmentsApi';
@@ -46,8 +47,7 @@ export default function BookAppointmentPage() {
       const res = await appointmentsApi.book(slotId);
       setResult(res);
     } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(message ?? t('appointments.book.failed'));
+      setError(errorMessage(err, t('appointments.book.failed')));
     } finally {
       setBooking(false);
     }

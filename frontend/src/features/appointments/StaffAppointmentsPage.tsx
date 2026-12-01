@@ -75,8 +75,7 @@ export default function StaffAppointmentsPage() {
       setGenerateMessage(t('appointments.staff.generated', { count: res.created }));
       loadSlots(serviceId);
     } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setGenerateMessage(message ?? t('appointments.staff.generateFailed'));
+      setGenerateMessage(errorMessage(err, t('appointments.staff.generateFailed')));
     } finally {
       setGenerating(false);
     }

@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/authState';
 import * as complaintsApi from './complaintsApi';
 import type { SubmitComplaintResult } from './complaintsApi';
+import { errorMessage } from '../../api/errors';
 import * as referenceDataApi from '../referencedata/referenceDataApi';
 import type { Category, District } from '../referencedata/referenceDataApi';
 import SimpleMap from '../../components/SimpleMap';
@@ -105,8 +106,7 @@ export default function SubmitComplaintPage() {
         }
       }
     } catch (err) {
-      const message = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      setError(message ?? t('complaints.submit.errors.failed'));
+      setError(errorMessage(err, t('complaints.submit.errors.failed')));
     } finally {
       setSubmitting(false);
     }
