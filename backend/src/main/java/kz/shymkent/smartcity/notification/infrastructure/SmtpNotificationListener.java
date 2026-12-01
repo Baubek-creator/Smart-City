@@ -39,13 +39,23 @@ public class SmtpNotificationListener {
     public void onReset(SendPasswordResetMail event) {
         enqueue(event.recipient(), "Smart Shymkent — Password reset", 30,
                 "Open this password reset link (valid for 30 minutes): " + publicUrl +
-                "/auth/reset-password?token=" + event.token());
+                "/auth/reset-password#token=" + event.token());
     }
     @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
     public void onVerifyEmail(SendEmailVerificationMail event) {
         enqueue(event.recipient(), "Smart Shymkent — Verify your email", 1440,
                 "Verify your email (valid for 24 hours): " + publicUrl +
-                "/auth/verify-email?token=" + event.token());
+                "/auth/verify-email#token=" + event.token());
+    }
+    @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
+    public void onInvitation(kz.shymkent.smartcity.notification.application.SendInvitationMail event) {
+        enqueue(event.recipient(), "Smart Shymkent", 72 * 60,
+                "Сізге қызметкер есептік жазбасы ашылды / Вам открыта учётная запись сотрудника / A staff account was created for you (72 h): "
+                + publicUrl + "/auth/reset-password#token=" + event.token());
+    }
+    @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
+    public void onSecurity(kz.shymkent.smartcity.notification.application.SecurityNotice event) {
+        toResident(event.userId(), l -> MailTexts.security(l, event.kind()));
     }
     @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
     public void onStatus(ComplaintStatusChangedEvent event) {

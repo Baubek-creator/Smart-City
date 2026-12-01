@@ -18,18 +18,35 @@ import java.util.Map;
 public class LoginRateLimitFilter extends OncePerRequestFilter {
     private final kz.shymkent.smartcity.shared.config.AppRateLimitProperties limits;
     private final RequestBudget budget;
-    /** Trust only nginx-overwritten X-Real-IP when backend is not directly exposed. */
-    private final boolean behindTrustedProxy;
-    public LoginRateLimitFilter(@Value("${app.security.behind-trusted-proxy:false}") boolean behindTrustedProxy, RequestBudget budget,
-                                kz.shymkent.smartcity.shared.config.AppRateLimitProperties limits) {
+    private final kz.shymkent.smartcity.shared.security.ClientAddress address;
+    private final kz.shymkent.smartcity.audit.infrastructure.SecurityAudit audit;
+    private final com.github.benmanes.caffeine.cache.Cache<String, java.util.concurrent.atomic.AtomicInteger> general =
+            com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumSize(50_000)
+                    .expireAfterWrite(java.time.Duration.ofMinutes(1)).build();
+    public LoginRateLimitFilter(RequestBudget budget, kz.shymkent.smartcity.shared.config.AppRateLimitProperties limits,
+                                kz.shymkent.smartcity.shared.security.ClientAddress address,
+                                kz.shymkent.smartcity.audit.infrastructure.SecurityAudit audit) {
         this.limits = limits;
+        this.address = address;
+        this.audit = audit;
         this.budget = budget;
-        this.behindTrustedProxy = behindTrustedProxy;
     }
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String path = request.getRequestURI();
+        if (path.startsWith("/api/")) {
+            var who = SecurityContextHolder.getContext().getAuthentication();
+            boolean known = who != null && who.getPrincipal() instanceof UserPrincipal;
+            String key = known ? ((UserPrincipal) who.getPrincipal()).getUserId().toString() : clientIp(request);
+            int used = general.get(key, k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
+            int allowedNow = known ? limits.account() : limits.address();
+            if (used > allowedNow) {
+                if (used == allowedNow + 1) refuse(request, response);
+                else response.sendError(429);
+                return;
+            }
+        }
         Integer capacity = "POST".equals(request.getMethod()) ? limits.posts().get(path) : null;
         if ("POST".equals(request.getMethod()) && path.matches("/api/fleet/vehicles/[0-9a-fA-F-]{36}/positions")) capacity = limits.positions();
         if ("POST".equals(request.getMethod()) && path.matches("/api/complaints/[0-9a-fA-F-]{36}/attachments")) capacity = limits.attachments();
@@ -50,22 +67,22 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                 allowed = budget.consume(route, identity, capacity);
             }
             if (!allowed) {
-                response.setStatus(429);
-                response.setHeader("Retry-After", "60");
-                response.setContentType("application/json");
-                response.getWriter().write("{\"errorCode\":\"RATE_LIMITED\",\"message\":\"Too many requests.\"}");
+                refuse(request, response);
                 return;
             }
         }
         chain.doFilter(request, response);
     }
     private String clientIp(HttpServletRequest request) {
-        if (behindTrustedProxy) {
-            String actual = request.getHeader("X-Real-IP");
-            // Reject the request if no trusted proxy marker is available; never fall back
-            // to untrusted X-Forwarded-For or a guessed address.
-            if (actual != null && actual.matches("[0-9A-Fa-f:.]{3,45}")) return actual;
-        }
-        return request.getRemoteAddr();
+        return address.of(request);
+    }
+
+    private void refuse(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        audit.refused("RATE_LIMITED", request.getMethod(), request.getRequestURI());
+        response.setStatus(429);
+        response.setHeader("Retry-After", "60");
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write("{\"errorCode\":\"RATE_LIMITED\",\"message\":\"Too many requests.\"}");
     }
 }

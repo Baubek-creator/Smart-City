@@ -23,11 +23,18 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private final kz.shymkent.smartcity.audit.infrastructure.SecurityAudit audit;
+
+    public GlobalExceptionHandler(kz.shymkent.smartcity.audit.infrastructure.SecurityAudit audit) {
+        this.audit = audit;
+    }
+
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<ApiError> handleApplicationException(ApplicationException ex, HttpServletRequest request) {
         log.warn("Handled application exception [{}] at {}: {}", ex.getErrorCode(), request.getRequestURI(), ex.getMessage());
+        if (ex.getStatus() == HttpStatus.FORBIDDEN) audit.refused("ACCESS_DENIED", request.getMethod(), request.getRequestURI());
         return ResponseEntity.status(ex.getStatus())
                 .body(ApiError.of(ex.getErrorCode(), ex.getMessage(), request.getRequestURI()));
     }
@@ -49,11 +56,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(HttpServletRequest request) {
+        audit.refused("ACCESS_DENIED", request.getMethod(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiError.of("FORBIDDEN", "You do not have permission to perform this action.", request.getRequestURI()));
     }
 
-    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    @ExceptionHandler(org.springframework.dao.ConcurrencyFailureException.class)
     public ResponseEntity<ApiError> handleConcurrentChange(HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiError.of("CONFLICT", "The record was changed by someone else. Reload and try again.", request.getRequestURI()));

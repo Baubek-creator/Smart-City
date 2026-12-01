@@ -10,11 +10,12 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Component
 public class AuditLogListener {
     private final JdbcTemplate jdbc;
-    public AuditLogListener(JdbcTemplate jdbc) {this.jdbc=jdbc;}
+    private final kz.shymkent.smartcity.shared.security.ClientAddress address;
+    public AuditLogListener(JdbcTemplate jdbc, kz.shymkent.smartcity.shared.security.ClientAddress address) {this.jdbc=jdbc;this.address=address;}
     @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT, fallbackExecution=true)
     public void onEvent(DomainAuditableEvent event) {
-        jdbc.update("INSERT INTO audit.audit_log (id,actor_user_id,action,target_type,target_id,details,occurred_at) " +
-                        "VALUES (?,?,?,?,?,?,?)", event.eventId(),event.actorUserId(),event.action(),
-                event.targetType(),event.targetId(),event.details(),java.sql.Timestamp.from(event.occurredAt()));
+        jdbc.update("INSERT INTO audit.audit_log (id,actor_user_id,action,target_type,target_id,details,occurred_at,ip_address) " +
+                        "VALUES (?,?,?,?,?,?,?,?)", event.eventId(),event.actorUserId(),event.action(),
+                event.targetType(),event.targetId(),event.details(),java.sql.Timestamp.from(event.occurredAt()), address.current());
     }
 }

@@ -55,7 +55,7 @@ public class RegisterCitizenUseCase {
     @Transactional
     public UUID register(String rawEmail, String rawPhone, String rawPassword, String fullName, String preferredLanguage) {
         String email = rawEmail == null ? "" : rawEmail.trim().toLowerCase();
-        PasswordPolicy.validate(rawPassword);
+        PasswordPolicy.validate(rawPassword, email, fullName);
 
         String phone = rawPhone == null || rawPhone.isBlank() ? null
                 : new kz.shymkent.smartcity.shared.valueobject.PhoneNumber(rawPhone).value();
@@ -70,6 +70,10 @@ public class RegisterCitizenUseCase {
             throw new ConflictException("An account with this email already exists.");
         }
         if (phone != null && userRepository.existsByPhone(phone)) {
+            if (verificationRequired) {
+                passwordEncoder.encode(rawPassword);
+                return UUID.randomUUID();
+            }
             throw new ConflictException("An account with this phone number already exists.");
         }
 

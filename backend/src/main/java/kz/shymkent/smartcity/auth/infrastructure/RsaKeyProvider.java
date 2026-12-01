@@ -44,6 +44,10 @@ public class RsaKeyProvider {
                         new PKCS8EncodedKeySpec(Base64.getDecoder().decode(priv)));
                 this.publicKey = factory.generatePublic(
                         new X509EncodedKeySpec(Base64.getDecoder().decode(pub)));
+                if (((java.security.interfaces.RSAPublicKey) this.publicKey).getModulus().bitLength() < 3072
+                        && environment.acceptsProfiles(Profiles.of("prod"))) {
+                    throw new IllegalStateException("Production requires an RSA key of at least 3072 bits.");
+                }
             } else {
                 if (environment.acceptsProfiles(Profiles.of("prod"))) {
                     throw new IllegalStateException("Production requires BOTH JWT_PRIVATE_KEY and JWT_PUBLIC_KEY.");
@@ -51,13 +55,23 @@ public class RsaKeyProvider {
                 log.warn("JWT_PRIVATE_KEY/JWT_PUBLIC_KEY not set — generating an EPHEMERAL RSA key pair. " +
                         "All issued tokens will be invalidated on restart. Do not run production like this.");
                 KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
-                generator.initialize(2048);
+                generator.initialize(3072);
                 KeyPair pair = generator.generateKeyPair();
                 this.privateKey = pair.getPrivate();
                 this.publicKey = pair.getPublic();
             }
         } catch (Exception e) {
             throw new IllegalStateException("Failed to initialize JWT signing keys.", e);
+        }
+    }
+
+    /** Short public fingerprint, so a rotated key is visible in the token header. */
+    public String keyId() {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(publicKey.getEncoded())).substring(0, 16);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
         }
     }
 

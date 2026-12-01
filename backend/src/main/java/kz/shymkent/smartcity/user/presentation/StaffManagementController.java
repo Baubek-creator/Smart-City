@@ -2,7 +2,6 @@ package kz.shymkent.smartcity.user.presentation;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
-import kz.shymkent.smartcity.auth.domain.PasswordPolicy;
 import kz.shymkent.smartcity.referencedata.infrastructure.DepartmentRepository;
 import kz.shymkent.smartcity.shared.exception.*;
 import kz.shymkent.smartcity.shared.security.*;
@@ -25,9 +24,20 @@ public class StaffManagementController {
     private final DepartmentRepository departments;
     private final PasswordEncoder passwords;
     private final JdbcTemplate jdbc;
+    private final kz.shymkent.smartcity.auth.infrastructure.RefreshTokenGenerator tokens;
+    private final kz.shymkent.smartcity.auth.infrastructure.PasswordResetTokenRepository invitations;
+    private final org.springframework.context.ApplicationEventPublisher events;
+    private final org.springframework.core.env.Environment environment;
 
     public StaffManagementController(UserRepository users, StaffProfileRepository profiles,
-            DepartmentRepository departments, PasswordEncoder passwords, JdbcTemplate jdbc) {
+            DepartmentRepository departments, PasswordEncoder passwords, JdbcTemplate jdbc,
+            kz.shymkent.smartcity.auth.infrastructure.RefreshTokenGenerator tokens,
+            kz.shymkent.smartcity.auth.infrastructure.PasswordResetTokenRepository invitations,
+            org.springframework.context.ApplicationEventPublisher events, org.springframework.core.env.Environment environment) {
+        this.tokens = tokens;
+        this.invitations = invitations;
+        this.events = events;
+        this.environment = environment;
         this.users = users;
         this.profiles = profiles;
         this.departments = departments;
@@ -36,14 +46,16 @@ public class StaffManagementController {
     }
 
     public record CreateStaff(@NotBlank @Email @Size(max=254) String email,
-            @NotBlank @Size(max=200) String fullName, @NotBlank @Size(max=72) String password,
-            @NotNull Role role, UUID departmentId, @NotBlank @Size(max=200) String orderReference) {}
+            @NotBlank @Size(max=200) String fullName, @NotNull Role role, UUID departmentId, @NotBlank @Size(max=200) String orderReference) {}
+
+    /** The token is returned only in the dev profile, where no mail server is required. */
+    public record Created(UUID userId, String developmentToken) {}
 
     @PostMapping
     @PreAuthorize("hasAnyRole('SYSTEM_ADMINISTRATOR','DEPARTMENT_HEAD')")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public UUID create(@Valid @RequestBody CreateStaff request) {
+    public Created create(@Valid @RequestBody CreateStaff request) {
         var actor = CurrentUser.require();
         var department = request.departmentId();
         if (actor.getRole() == Role.DEPARTMENT_HEAD) {
@@ -57,15 +69,19 @@ public class StaffManagementController {
         if (department == null || !departments.existsById(department))
             throw new ValidationException("Select an existing department.");
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        PasswordPolicy.validate(request.password());
         if (users.existsByEmail(email)) throw new ValidationException("Email already registered.");
-        var user = new User(email, null, passwords.encode(request.password()), UserType.STAFF, request.role());
-        user.activate();
-        users.save(user);
-        profiles.save(new StaffProfile(user, request.fullName().trim(), department, null, actor.getUserId()));
+        var user = new User(email, null, passwords.encode(tokens.generateRaw()), UserType.STAFF, request.role());
+        users.saveAndFlush(user);
+        profiles.saveAndFlush(new StaffProfile(user, request.fullName().trim(), department, null, actor.getUserId()));
         jdbc.update("INSERT INTO audit.audit_log(actor_user_id,action,target_type,target_id,details) VALUES(?,?,?,?,?)",
                 actor.getUserId(), "STAFF_ACCOUNT_CREATED", "USER", user.getId(),
                 request.role() + " " + department + " " + request.orderReference().trim());
-        return user.getId();
+        // Nobody but the employee ever knows the password: they choose it through a one-time link.
+        String raw = tokens.generateRaw();
+        invitations.save(kz.shymkent.smartcity.auth.infrastructure.PasswordResetToken.invitation(user.getId(), tokens.hash(raw),
+                java.time.Instant.now().plus(java.time.Duration.ofHours(72))));
+        events.publishEvent(new kz.shymkent.smartcity.notification.application.SendInvitationMail(email, raw));
+        boolean dev = environment.acceptsProfiles(org.springframework.core.env.Profiles.of("dev"));
+        return new Created(user.getId(), dev ? raw : null);
     }
 }

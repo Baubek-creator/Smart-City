@@ -38,7 +38,7 @@ public class RefreshTokenUseCase {
         this.replayDefense = replayDefense;
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = UnauthorizedException.class)
     public AuthTokens refresh(String rawRefreshToken, String ipAddress, String userAgent) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             throw new UnauthorizedException("Missing refresh token.");
@@ -56,8 +56,7 @@ public class RefreshTokenUseCase {
         }
 
         if (session.getRevokedAt() != null) {
-            replayDefense.revokeAll(session.getUserId());
-            throw new UnauthorizedException("Refresh token reuse detected; sessions revoked.");
+            throw new UnauthorizedException("Invalid or expired session.");
         }
         if (!session.isActive()) throw new UnauthorizedException("Invalid or expired session.");
 
@@ -67,6 +66,11 @@ public class RefreshTokenUseCase {
         if (user.getStatus() != kz.shymkent.smartcity.user.domain.UserStatus.ACTIVE ||
                 (user.getRole().isStaffRole() && user.isMfaEnabled() && !session.isMfaVerified())) {
             throw new UnauthorizedException("Sign in again to verify the session.");
+        }
+        var idle = user.getRole().isStaffRole() ? java.time.Duration.ofMinutes(60) : java.time.Duration.ofDays(7);
+        if (session.idleSince(java.time.Instant.now().minus(idle))) {
+            session.revoke();
+            throw new UnauthorizedException("Sign in again.");
         }
         rotated.remember(hash, session.getId());
         return issueTokensForUserUseCase.rotate(user, session);

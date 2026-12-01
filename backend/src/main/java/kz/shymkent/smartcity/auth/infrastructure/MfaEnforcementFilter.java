@@ -31,6 +31,7 @@ public class MfaEnforcementFilter extends OncePerRequestFilter {
                 && !request.getRequestURI().startsWith("/api/auth/")) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
             response.getWriter().write(
                     "{\"errorCode\":\"MFA_SETUP_REQUIRED\",\"message\":\"Multi-factor authentication setup must be completed before continuing.\"}");
             return;

@@ -30,6 +30,17 @@ public class PasswordResetToken {
     @Column(name = "used_at")
     private Instant usedAt;
 
+    @Column(nullable = false)
+    private boolean invitation = false;
+
+    public boolean isInvitation() { return invitation; }
+
+    public static PasswordResetToken invitation(UUID userId, String tokenHash, Instant expiresAt) {
+        var token = new PasswordResetToken(userId, tokenHash, expiresAt);
+        token.invitation = true;
+        return token;
+    }
+
     protected PasswordResetToken() {
     }
 

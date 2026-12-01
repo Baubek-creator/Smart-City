@@ -8,7 +8,7 @@ import java.util.Map;
 @ConfigurationProperties(prefix = "app.rate-limit")
 public record AppRateLimitProperties(Integer login, Integer passwordReset, Integer register, Integer complaints,
                                      Integer complaintsPerIp, Integer chat, Integer refresh, Integer attachments,
-                                     Integer track, Integer positions) {
+                                     Integer track, Integer positions, Integer account, Integer address) {
     public AppRateLimitProperties {
         login = or(login, 8);
         passwordReset = or(passwordReset, 4);
@@ -20,6 +20,8 @@ public record AppRateLimitProperties(Integer login, Integer passwordReset, Integ
         attachments = or(attachments, 10);
         track = or(track, 15);
         positions = or(positions, 60);
+        account = or(account, 240);
+        address = or(address, 1200);
     }
 
     private static Integer or(Integer value, int fallback) {
@@ -27,9 +29,10 @@ public record AppRateLimitProperties(Integer login, Integer passwordReset, Integ
     }
 
     public Map<String, Integer> posts() {
-        return Map.of("/api/auth/login", login, "/api/auth/password-reset/request", passwordReset,
-                "/api/auth/register", register, "/api/complaints", complaints, "/api/ai/chat", chat,
-                "/api/auth/refresh", refresh, "/api/auth/email-verify", 10, "/api/auth/email-verify/resend", 3,
-                "/api/auth/password-reset/confirm", 8);
+        return Map.ofEntries(Map.entry("/api/auth/login", login), Map.entry("/api/auth/password-reset/request", passwordReset),
+                Map.entry("/api/auth/register", register), Map.entry("/api/complaints", complaints), Map.entry("/api/ai/chat", chat),
+                Map.entry("/api/auth/refresh", refresh), Map.entry("/api/auth/email-verify", 10), Map.entry("/api/auth/email-verify/resend", 3),
+                Map.entry("/api/auth/password-reset/confirm", 8), Map.entry("/api/auth/password", 5),
+                Map.entry("/api/auth/mfa/enroll", 10), Map.entry("/api/auth/mfa/verify", 10));
     }
 }

@@ -70,7 +70,7 @@ app:
     cookie-secure: ${COOKIE_SECURE:true}
     jwt:
       access-token-ttl-minutes-staff: 30
-      access-token-ttl-hours-citizen: 24
+      access-token-ttl-minutes-citizen: 30
       refresh-token-ttl-days: 30
       private-key: ${JWT_PRIVATE_KEY:}
       public-key: ${JWT_PUBLIC_KEY:}

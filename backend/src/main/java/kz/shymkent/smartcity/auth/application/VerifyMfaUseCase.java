@@ -21,9 +21,12 @@ public class VerifyMfaUseCase {
     private final MfaSecretProtector protector;
     private final IssueTokensForUserUseCase issueTokensForUserUseCase;
     private final DomainEventPublisher eventPublisher;
+    private final org.springframework.context.ApplicationEventPublisher notices;
 
     public VerifyMfaUseCase(UserRepository userRepository, TotpGuard totp,
-                             IssueTokensForUserUseCase issueTokensForUserUseCase, DomainEventPublisher eventPublisher, MfaSecretProtector protector) {
+                             IssueTokensForUserUseCase issueTokensForUserUseCase, DomainEventPublisher eventPublisher, MfaSecretProtector protector,
+                             org.springframework.context.ApplicationEventPublisher notices) {
+        this.notices = notices;
         this.userRepository = userRepository;
         this.totp = totp;
         this.protector = protector;
@@ -52,6 +55,7 @@ public class VerifyMfaUseCase {
         user.confirmMfaEnrollment();
         userRepository.save(user);
         eventPublisher.publish(AuthAuditEvent.mfaEnrolled(user.getId()));
+        notices.publishEvent(new kz.shymkent.smartcity.notification.application.SecurityNotice(user.getId(), "MFA"));
 
         return issueTokensForUserUseCase.issue(user, ipAddress, userAgent);
     }

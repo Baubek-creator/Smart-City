@@ -17,15 +17,15 @@ public class AppSecurityProperties {
 
     public static class Jwt {
         private int accessTokenTtlMinutesStaff = 30;
-        private int accessTokenTtlHoursCitizen = 24;
+        private int accessTokenTtlMinutesCitizen = 30;
         private int refreshTokenTtlDays = 30;
         private String privateKey;
         private String publicKey;
 
         public int getAccessTokenTtlMinutesStaff() { return accessTokenTtlMinutesStaff; }
         public void setAccessTokenTtlMinutesStaff(int v) { this.accessTokenTtlMinutesStaff = v; }
-        public int getAccessTokenTtlHoursCitizen() { return accessTokenTtlHoursCitizen; }
-        public void setAccessTokenTtlHoursCitizen(int v) { this.accessTokenTtlHoursCitizen = v; }
+        public int getAccessTokenTtlMinutesCitizen() { return accessTokenTtlMinutesCitizen; }
+        public void setAccessTokenTtlMinutesCitizen(int v) { this.accessTokenTtlMinutesCitizen = v; }
         public int getRefreshTokenTtlDays() { return refreshTokenTtlDays; }
         public void setRefreshTokenTtlDays(int v) { this.refreshTokenTtlDays = v; }
         public String getPrivateKey() { return privateKey; }

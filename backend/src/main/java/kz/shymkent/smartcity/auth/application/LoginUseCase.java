@@ -33,10 +33,15 @@ public class LoginUseCase {
     private final DomainEventPublisher eventPublisher;
     private final String fakePasswordHash;
     private final MfaSecretProtector protector;
+    private final SessionEnder sessions;
+    private final org.springframework.context.ApplicationEventPublisher notices;
 
     public LoginUseCase(UserRepository userRepository, PasswordEncoder passwordEncoder,
                          IssueTokensForUserUseCase issueTokensForUserUseCase, TotpGuard totp,
-                         AppSecurityProperties properties, DomainEventPublisher eventPublisher, MfaSecretProtector protector) {
+                         AppSecurityProperties properties, DomainEventPublisher eventPublisher, MfaSecretProtector protector,
+                        SessionEnder sessions, org.springframework.context.ApplicationEventPublisher notices) {
+        this.sessions = sessions;
+        this.notices = notices;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.issueTokensForUserUseCase = issueTokensForUserUseCase;
@@ -59,16 +64,16 @@ public class LoginUseCase {
             throw new UnauthorizedException("Invalid credentials.");
         }
 
-        if (user.isLocked()) {
-            eventPublisher.publish(AuthAuditEvent.loginFailed(user.getId(), email, "ACCOUNT_LOCKED"));
-            throw new AccountLockedException("Account is temporarily locked due to repeated failed attempts. Please try again later.");
-        }
-
         if (!passwordEncoder.matches(rawPassword == null ? "" : rawPassword, user.getPasswordHash())) {
             // Do not allow any unauthenticated attacker to lock a victim by guessing 5 passwords.
             // IP throttling is enforced before this use case; monitor distributed attacks centrally.
             eventPublisher.publish(AuthAuditEvent.loginFailed(user.getId(), email, "BAD_PASSWORD"));
             throw new UnauthorizedException("Invalid credentials.");
+        }
+
+        if (user.isLocked()) {
+            eventPublisher.publish(AuthAuditEvent.loginFailed(user.getId(), email, "ACCOUNT_LOCKED"));
+            throw new AccountLockedException("Account is temporarily locked due to repeated failed attempts. Please try again later.");
         }
 
         if (user.getStatus() != UserStatus.ACTIVE) {
@@ -88,6 +93,8 @@ public class LoginUseCase {
             }
         }
 
+        if (passwordEncoder.upgradeEncoding(user.getPasswordHash())) user.upgradePasswordHash(passwordEncoder.encode(rawPassword));
+        boolean newDevice = userAgent != null && sessions.isUnseenDevice(user.getId(), userAgent);
         user.registerSuccessfulLogin();
         userRepository.save(user);
 
@@ -97,6 +104,7 @@ public class LoginUseCase {
         // endpoint until enrollment completes and a fresh token is issued.
         AuthTokens tokens = issueTokensForUserUseCase.issue(user, ipAddress, userAgent);
         eventPublisher.publish(AuthAuditEvent.loginSucceeded(user.getId()));
+        if (newDevice) notices.publishEvent(new kz.shymkent.smartcity.notification.application.SecurityNotice(user.getId(), "NEW_DEVICE"));
 
         boolean mfaSetupRequired = user.getRole().isStaffRole() && !user.isMfaEnabled();
         if (mfaSetupRequired) {

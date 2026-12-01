@@ -15,6 +15,6 @@ public class PasswordEncoderConfig {
      */
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+        return new Argon2PasswordEncoder(16, 32, 1, 19_456, 2); // OWASP minimum; older hashes are upgraded at sign-in
     }
 }

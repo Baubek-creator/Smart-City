@@ -34,11 +34,14 @@ public class SecurityConfig {
     private final MfaEnforcementFilter mfaEnforcementFilter;
     private final LoginRateLimitFilter loginRateLimitFilter;
     private final CorsConfigurationSource corsConfigurationSource;
+    private final kz.shymkent.smartcity.audit.infrastructure.SecurityAudit audit;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
                            MfaEnforcementFilter mfaEnforcementFilter,
                            LoginRateLimitFilter loginRateLimitFilter,
-                           CorsConfigurationSource corsConfigurationSource) {
+                           CorsConfigurationSource corsConfigurationSource,
+                           kz.shymkent.smartcity.audit.infrastructure.SecurityAudit audit) {
+        this.audit = audit;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.mfaEnforcementFilter = mfaEnforcementFilter;
         this.loginRateLimitFilter = loginRateLimitFilter;
@@ -104,8 +107,8 @@ public class SecurityConfig {
                 .exceptionHandling(eh -> eh
                         .authenticationEntryPoint((request, response, ex) -> writeJsonError(response, HttpServletResponse.SC_UNAUTHORIZED,
                                 "UNAUTHORIZED", "Authentication required."))
-                        .accessDeniedHandler((request, response, ex) -> writeJsonError(response, HttpServletResponse.SC_FORBIDDEN,
-                                "FORBIDDEN", "You do not have permission to perform this action."))
+                        .accessDeniedHandler((request, response, ex) -> { audit.refused("ACCESS_DENIED", request.getMethod(), request.getRequestURI()); writeJsonError(response, HttpServletResponse.SC_FORBIDDEN,
+                                "FORBIDDEN", "You do not have permission to perform this action."); })
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(loginRateLimitFilter, JwtAuthenticationFilter.class)
@@ -116,6 +119,7 @@ public class SecurityConfig {
     private void writeJsonError(HttpServletResponse response, int status, String errorCode, String message) throws java.io.IOException {
         response.setStatus(status);
         response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
         response.getWriter().write("{\"errorCode\":\"" + errorCode + "\",\"message\":\"" + message + "\"}");
     }
 }

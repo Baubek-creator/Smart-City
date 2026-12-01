@@ -17,6 +17,10 @@ public class RequestBudget {
     }
 
     public boolean consume(String route, String identity, int capacity) {
+        return consume(route, identity, capacity, 1);
+    }
+
+    public boolean consume(String route, String identity, int capacity, int minutes) {
         String key;
         try {
             key = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
@@ -26,12 +30,12 @@ public class RequestBudget {
         }
         return jdbc.update("""
                 INSERT INTO config.request_budget AS b (key, expires_at, hits)
-                VALUES (?, now() + interval '1 minute', 1)
+                VALUES (?, now() + ? * interval '1 minute', 1)
                 ON CONFLICT (key) DO UPDATE SET
                     hits = CASE WHEN b.expires_at <= now() THEN 1 ELSE b.hits + 1 END,
                     expires_at = CASE WHEN b.expires_at <= now() THEN excluded.expires_at ELSE b.expires_at END
                 WHERE b.expires_at <= now() OR b.hits < ?
-                """, key, capacity) == 1;
+                """, key, minutes, capacity) == 1;
     }
 
     @Scheduled(fixedDelay = 60000)

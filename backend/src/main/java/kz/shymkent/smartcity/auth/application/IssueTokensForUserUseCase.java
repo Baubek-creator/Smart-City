@@ -45,10 +45,15 @@ public class IssueTokensForUserUseCase {
     @Transactional
     public AuthTokens rotate(User user, UserSession session) {
         String rawRefresh = refreshTokenGenerator.generateRaw();
-        Instant expiresAt = Instant.now().plus(properties.getJwt().getRefreshTokenTtlDays(), ChronoUnit.DAYS);
+        Instant expiresAt = session.getExpiresAt(); // absolute lifetime: rotation never extends it
         session.rotate(refreshTokenGenerator.hash(rawRefresh), expiresAt);
         sessionRepository.saveAndFlush(session);
         return new AuthTokens(jwtTokenProvider.generateAccessToken(principal(user), session.getId()), rawRefresh, expiresAt);
+    }
+
+    private java.time.Duration lifetime(User user) {
+        return user.getRole().isStaffRole() ? java.time.Duration.ofHours(12)
+                : java.time.Duration.ofDays(properties.getJwt().getRefreshTokenTtlDays());
     }
 
     private UserPrincipal principal(User user) {
@@ -68,7 +73,7 @@ public class IssueTokensForUserUseCase {
         UserPrincipal principal = new UserPrincipal(
                 user.getId(), user.getEmail(), user.getRole(), departmentId, java.util.Set.of(), true, mfaPending);
         String rawRefresh = refreshTokenGenerator.generateRaw();
-        Instant expiresAt = Instant.now().plus(properties.getJwt().getRefreshTokenTtlDays(), ChronoUnit.DAYS);
+        Instant expiresAt = Instant.now().plus(lifetime(user));
         UserSession session = sessionRepository.saveAndFlush(new UserSession(user.getId(),
                 refreshTokenGenerator.hash(rawRefresh), expiresAt, ipAddress, userAgent, user.isMfaEnabled()));
         String accessToken = jwtTokenProvider.generateAccessToken(principal, session.getId());

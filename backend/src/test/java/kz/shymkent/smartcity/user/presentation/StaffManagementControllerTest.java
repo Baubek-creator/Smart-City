@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class StaffManagementControllerTest {
     final UUID roads = UUID.randomUUID();
-    final StaffManagementController controller = new StaffManagementController(null,null,null,null,null);
+    final StaffManagementController controller = new StaffManagementController(null,null,null,null,null,null,null,null,null);
 
     @BeforeEach void signInAsHead() {
         var head = new UserPrincipal(UUID.randomUUID(),"head@example.invalid",Role.DEPARTMENT_HEAD,roads,Set.of(),true);
@@ -20,7 +20,7 @@ class StaffManagementControllerTest {
     @AfterEach void logout() { SecurityContextHolder.clearContext(); }
     void expectDenied(Role role, UUID department) {
         var request = new StaffManagementController.CreateStaff("staff@example.invalid","Example",
-                "Example!2026",role,department,"Test order");
+                role,department,"Test order");
         assertThrows(ForbiddenException.class, () -> controller.create(request));
     }
     @Test void headCannotProvisionAnotherDepartment() { expectDenied(Role.DEPARTMENT_STAFF,UUID.randomUUID()); }

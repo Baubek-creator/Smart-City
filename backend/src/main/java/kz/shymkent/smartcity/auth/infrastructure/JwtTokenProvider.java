@@ -22,6 +22,8 @@ import java.util.UUID;
 @Component
 public class JwtTokenProvider {
 
+    private static final String ISSUER = "smart-shymkent";
+    private static final String AUDIENCE = "smart-shymkent-api";
     private final RsaKeyProvider keys;
     private final AppSecurityProperties properties;
 
@@ -33,10 +35,12 @@ public class JwtTokenProvider {
     public String generateAccessToken(UserPrincipal principal, UUID sessionId) {
         Instant now = Instant.now();
         Instant expiry = principal.getRole() == Role.CITIZEN
-                ? now.plus(properties.getJwt().getAccessTokenTtlHoursCitizen(), ChronoUnit.HOURS)
+                ? now.plus(properties.getJwt().getAccessTokenTtlMinutesCitizen(), ChronoUnit.MINUTES)
                 : now.plus(properties.getJwt().getAccessTokenTtlMinutesStaff(), ChronoUnit.MINUTES);
 
         var builder = Jwts.builder()
+                .header().type("at+jwt").keyId(keys.keyId()).and()
+                .issuer(ISSUER).audience().add(AUDIENCE).and()
                 .subject(principal.getUserId().toString())
                 .claim("role", principal.getRole().name())
                 .claim("sid", sessionId.toString())
@@ -58,6 +62,7 @@ public class JwtTokenProvider {
     public Claims parseAndValidate(String token) throws JwtException {
         return Jwts.parser()
                 .verifyWith(keys.getPublicKey())
+                .requireIssuer(ISSUER).requireAudience(AUDIENCE)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

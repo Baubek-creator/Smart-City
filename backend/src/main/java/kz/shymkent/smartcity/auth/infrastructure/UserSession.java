@@ -38,6 +38,11 @@ public class UserSession {
     @Column(name = "user_agent")
     private String userAgent;
 
+    @Column(name = "last_used_at", nullable = false)
+    private Instant lastUsedAt = Instant.now();
+
+    public boolean idleSince(Instant limit) { return lastUsedAt.isBefore(limit); }
+
     @Column(name = "mfa_verified", nullable = false)
     private boolean mfaVerified;
 
@@ -67,6 +72,7 @@ public class UserSession {
     public void rotate(String refreshTokenHash, Instant expiresAt) {
         this.refreshTokenHash = refreshTokenHash;
         this.expiresAt = expiresAt;
+        this.lastUsedAt = Instant.now();
     }
 
     public UUID getId() { return id; }

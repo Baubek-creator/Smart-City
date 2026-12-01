@@ -15,6 +15,17 @@ final class MailTexts {
 
     private MailTexts() {}
 
+    static Text security(String lang, String kind) {
+        int i = lang.equals("ru") ? 1 : lang.equals("en") ? 2 : 0;
+        String what = (switch (kind) {
+            case "PASSWORD" -> new String[]{"Құпиясөзіңіз өзгертілді.", "Ваш пароль изменён.", "Your password was changed."};
+            case "MFA" -> new String[]{"Екі факторлы растау баптауы өзгертілді.", "Изменена двухфакторная защита.", "Your two-factor settings changed."};
+            default -> new String[]{"Есептік жазбаңызға жаңа құрылғыдан кірді.", "Вход в учётную запись с нового устройства.", "Sign-in from a new device."};
+        })[i];
+        String advice = new String[]{" Бұл сіз болмасаңыз, құпиясөзді қалпына келтіріңіз.", " Если это были не вы, сбросьте пароль.", " If this was not you, reset your password."}[i];
+        return new Text("Smart Shymkent: " + new String[]{"қауіпсіздік", "безопасность", "security"}[i], what + advice);
+    }
+
     static Text status(String lang, String number, ComplaintStatus status) {
         return switch (lang) {
             case "ru" -> new Text("Smart Shymkent: статус обращения", "Статус обращения " + number + ": " + label(lang, status) + ".");

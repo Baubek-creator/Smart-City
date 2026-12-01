@@ -114,6 +114,10 @@ public class User {
         this.status = UserStatus.INACTIVE;
     }
 
+    public void upgradePasswordHash(String hash) {
+        this.passwordHash = hash;
+    }
+
     public void changePassword(String newPasswordHash) {
         this.passwordHash = newPasswordHash;
         this.failedLoginAttempts = 0;
