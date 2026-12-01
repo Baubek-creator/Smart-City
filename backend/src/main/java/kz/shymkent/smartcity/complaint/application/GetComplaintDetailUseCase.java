@@ -36,6 +36,17 @@ public class GetComplaintDetailUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Complaint not found.")));
     }
 
+    /** The same view plus a duplicate hint. Residents never learn about other people's complaints. */
+    public ComplaintDetail byIdForStaff(UUID id) {
+        ComplaintDetail d = byId(id);
+        String duplicate = complaintRepository.findById(id).map(Complaint::getDuplicateOfId)
+                .flatMap(complaintRepository::findById).map(Complaint::getReferenceNumber).orElse(null);
+        return duplicate == null ? d : new ComplaintDetail(d.id(), d.referenceNumber(), d.title(), d.description(), d.status(),
+                d.categoryCode(), d.departmentId(), d.districtId(), d.latitude(), d.longitude(), d.addressText(),
+                d.anonymous(), d.rating(), d.ratingComment(), d.resolutionNote(), d.createdAt(), d.updatedAt(), d.history(),
+                d.attachments(), d.allowedStatuses(), d.slaDueAt(), d.urgency(), d.aiConfidence(), d.aiRationale(), duplicate);
+    }
+
     /** Public tracking lookup (no auth) -- BR-CMP-08. Deliberately restricted to
      *  complaints that were submitted anonymously ({@code citizenId == null}): a
      *  complaint tied to a real account must only be readable by that citizen (via
@@ -85,7 +96,9 @@ public class GetComplaintDetailUseCase {
         return new ComplaintDetail(c.getId(), c.getReferenceNumber(), c.getTitle(), c.getDescription(), c.getStatus(),
                 categoryCode, c.getDepartmentId(), c.getDistrictId(), lat, lng, c.getAddressText(),
                 c.getCitizenId() == null, c.getRating(), c.getRatingComment(), c.getResolutionNote(),
-                c.getCreatedAt(), c.getUpdatedAt(), history, attachments);
+                c.getCreatedAt(), c.getUpdatedAt(), history, attachments,
+                c.getStatus().next().stream().sorted().toList(), c.getSlaDueAt(), c.getAiUrgency(), c.getAiConfidence(),
+                c.getAiRationale(), null);
     }
 
     private ComplaintDetail.StatusHistoryItem toHistoryItem(StatusHistoryEntry e) {

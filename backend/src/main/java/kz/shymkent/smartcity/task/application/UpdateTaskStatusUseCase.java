@@ -18,8 +18,11 @@ public class UpdateTaskStatusUseCase {
     private final TaskRepository taskRepository;
     private final DepartmentAccessPolicy access;
     private final TaskStatusHistoryRepository historyRepository;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
-    public UpdateTaskStatusUseCase(DepartmentAccessPolicy access, TaskRepository taskRepository, TaskStatusHistoryRepository historyRepository) {
+    public UpdateTaskStatusUseCase(DepartmentAccessPolicy access, TaskRepository taskRepository, TaskStatusHistoryRepository historyRepository,
+                                   org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.taskRepository = taskRepository;
         this.access = access;
         this.historyRepository = historyRepository;
@@ -29,11 +32,15 @@ public class UpdateTaskStatusUseCase {
     public void updateStatus(UUID taskId, TaskStatus newStatus, String reason, UUID changedBy) {
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new ResourceNotFoundException("Task not found."));
         access.requireDepartment(task.getDepartmentId());
-        TaskStatus previous = task.getStatus();
-        task.changeStatus(newStatus);
-        taskRepository.save(task);
-        if (previous != newStatus) {
-            historyRepository.save(new TaskStatusHistoryEntry(taskId, previous, newStatus, reason, changedBy));
+        var actor = kz.shymkent.smartcity.shared.security.CurrentUser.require();
+        if (actor.getRole() == kz.shymkent.smartcity.shared.security.Role.DEPARTMENT_STAFF
+                && !changedBy.equals(task.getAssigneeId())) {
+            throw new kz.shymkent.smartcity.shared.exception.ForbiddenException("Only the assignee or the head can update this task.");
         }
+        TaskStatus previous = task.getStatus();
+        task.changeStatus(newStatus, reason);
+        taskRepository.save(task);
+        historyRepository.save(new TaskStatusHistoryEntry(taskId, previous, newStatus, reason, changedBy));
+        events.publishEvent(new TaskStatusChangedEvent(taskId, task.getComplaintId(), newStatus, reason, changedBy));
     }
 }

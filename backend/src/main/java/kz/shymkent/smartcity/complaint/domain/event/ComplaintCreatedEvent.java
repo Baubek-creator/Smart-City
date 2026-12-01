@@ -21,9 +21,10 @@ public final class ComplaintCreatedEvent extends AbstractDomainEvent {
     private final UUID categoryId;
     private final UUID departmentId;
     private final UUID districtId;
+    private final java.time.Instant slaDueAt;
 
     public ComplaintCreatedEvent(UUID complaintId, String referenceNumber, String title, String description,
-                                  UUID citizenId, UUID categoryId, UUID departmentId, UUID districtId) {
+                                  UUID citizenId, UUID categoryId, UUID departmentId, UUID districtId, java.time.Instant slaDueAt) {
         this.complaintId = complaintId;
         this.referenceNumber = referenceNumber;
         this.title = title;
@@ -32,6 +33,7 @@ public final class ComplaintCreatedEvent extends AbstractDomainEvent {
         this.categoryId = categoryId;
         this.departmentId = departmentId;
         this.districtId = districtId;
+        this.slaDueAt = slaDueAt;
     }
 
     public UUID complaintId() { return complaintId; }
@@ -41,5 +43,6 @@ public final class ComplaintCreatedEvent extends AbstractDomainEvent {
     public UUID citizenId() { return citizenId; }
     public UUID categoryId() { return categoryId; }
     public UUID departmentId() { return departmentId; }
+    public java.time.Instant slaDueAt() { return slaDueAt; }
     public UUID districtId() { return districtId; }
 }

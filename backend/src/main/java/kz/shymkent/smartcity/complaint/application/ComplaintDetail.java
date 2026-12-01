@@ -29,7 +29,13 @@ public record ComplaintDetail(
         Instant createdAt,
         Instant updatedAt,
         List<StatusHistoryItem> history,
-        List<AttachmentItem> attachments
+        List<AttachmentItem> attachments,
+        List<ComplaintStatus> allowedStatuses,
+        Instant slaDueAt,
+        String urgency,
+        Double aiConfidence,
+        String aiRationale,
+        String duplicateOfReference
 ) {
     public record StatusHistoryItem(ComplaintStatus fromStatus, ComplaintStatus toStatus, String note, Instant changedAt) {
     }

@@ -46,6 +46,19 @@ public interface ComplaintRepository extends JpaRepository<Complaint, UUID> {
     List<Complaint> mapPoints(boolean cityWide, UUID department, String status, UUID category, UUID district,
                               Double west, Double south, Double east, Double north);
 
+    /** Earliest open complaint of the same category nearby: the limits come from system settings. */
+    @Query(value = """
+            select id from complaint.complaints
+            where category_id = :category and status not in ('RESOLVED','REJECTED','CLOSED') and geolocation is not null
+              and created_at > now() - interval '1 hour' * coalesce((select cast(value as int) from config.system_settings
+                    where key = 'complaint.duplicate_detection.window_hours'), 72)
+              and ST_DWithin(geolocation, cast(ST_SetSRID(ST_MakePoint(:lng, :lat), 4326) as geography),
+                    coalesce((select cast(value as int) from config.system_settings
+                    where key = 'complaint.duplicate_detection.radius_meters'), 150))
+            order by created_at limit 1
+            """, nativeQuery = true)
+    Optional<UUID> findNearbyOpen(@Param("category") UUID category, @Param("lat") double lat, @Param("lng") double lng);
+
     long countByStatus(ComplaintStatus status);
 
     long countByDepartmentId(UUID departmentId);

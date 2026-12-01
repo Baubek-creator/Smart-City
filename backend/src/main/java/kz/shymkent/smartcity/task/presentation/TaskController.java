@@ -50,15 +50,15 @@ public class TaskController {
 
     @GetMapping("/mine")
     @PreAuthorize("hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD')")
-    public PageResponse<TaskSummary> mine(@RequestParam(required = false) String status,
+    public PageResponse<TaskSummary> mine(@RequestParam(required = false) TaskStatus status,
                                            @RequestParam(defaultValue = "0") int page,
                                            @RequestParam(defaultValue = "20") int size) {
-        return listTasksUseCase.mine(CurrentUser.requireUserId(), parseStatus(status), pageable(page, size));
+        return listTasksUseCase.mine(CurrentUser.requireUserId(), status, pageable(page, size));
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')")
-    public PageResponse<TaskSummary> queue(@RequestParam(required = false) String status,
+    public PageResponse<TaskSummary> queue(@RequestParam(required = false) TaskStatus status,
                                             @RequestParam(required = false) UUID departmentId,
                                             @RequestParam(defaultValue = "0") int page,
                                             @RequestParam(defaultValue = "20") int size) {
@@ -66,7 +66,7 @@ public class TaskController {
         UUID scope = (principal.getRole() == Role.CITY_EXECUTIVE || principal.getRole() == Role.SYSTEM_ADMINISTRATOR)
                 ? departmentId
                 : principal.requireDepartmentId();
-        return listTasksUseCase.queue(scope, parseStatus(status), pageable(page, size));
+        return listTasksUseCase.queue(scope, status, pageable(page, size));
     }
 
     @GetMapping("/{id}")
@@ -94,10 +94,6 @@ public class TaskController {
     public ResponseEntity<Void> addComment(@PathVariable UUID id, @Valid @RequestBody AddCommentRequest request) {
         addTaskCommentUseCase.add(id, CurrentUser.requireUserId(), request.body(), request.internal());
         return ResponseEntity.status(201).build();
-    }
-
-    private TaskStatus parseStatus(String status) {
-        return status == null || status.isBlank() ? null : TaskStatus.valueOf(status.toUpperCase());
     }
 
     private Pageable pageable(int page, int size) {

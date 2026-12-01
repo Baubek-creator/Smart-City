@@ -1,6 +1,7 @@
 package kz.shymkent.smartcity.complaint.domain;
 
 import jakarta.persistence.*;
+import kz.shymkent.smartcity.shared.exception.ConflictException;
 import kz.shymkent.smartcity.shared.exception.ValidationException;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -84,6 +85,22 @@ public class Complaint {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Version
+    @Column(nullable = false)
+    private long version;
+
+    @Column(name = "ai_urgency")
+    private String aiUrgency;
+
+    @Column(name = "ai_confidence")
+    private Double aiConfidence;
+
+    @Column(name = "ai_method")
+    private String aiMethod;
+
+    @Column(name = "ai_rationale")
+    private String aiRationale;
+
     protected Complaint() {
         // JPA
     }
@@ -103,30 +120,30 @@ public class Complaint {
         this.addressText = addressText;
     }
 
-    /** BR-CMP: forward-only status transitions, matching the roadmap's complaint
-     *  lifecycle -- staff can move a complaint forward or reject it, never silently
-     *  "un-resolve" it (reopening, if ever needed, should be an explicit separate
-     *  action, not a status PATCH -- not implemented in this pass). */
-    public void changeStatus(ComplaintStatus newStatus) {
-        if (this.status.isTerminal() && newStatus != this.status) {
-            throw new ValidationException("Complaint " + referenceNumber + " is already " + this.status
-                    + " and cannot be moved to " + newStatus + ".");
+    /** The single way to change status: every caller goes through the transition table. */
+    public void transitionTo(ComplaintStatus target, String note) {
+        if (!status.canTransitionTo(target)) {
+            throw new ConflictException("Complaint " + referenceNumber + " cannot move from " + status + " to " + target + ".");
         }
-        this.status = newStatus;
-    }
-
-    public void resolve(String resolutionNote) {
-        this.status = ComplaintStatus.RESOLVED;
-        this.resolutionNote = resolutionNote;
-    }
-
-    public void reject(String resolutionNote) {
-        this.status = ComplaintStatus.REJECTED;
-        this.resolutionNote = resolutionNote;
+        if (target.requiresNote() && (note == null || note.isBlank())) {
+            throw new ValidationException("A comment for the resident is required.");
+        }
+        this.status = target;
+        if (target.requiresNote()) this.resolutionNote = note.trim();
     }
 
     public void reassignDepartment(UUID departmentId) {
+        if (status.isTerminal()) throw new ConflictException("A finished complaint cannot be reassigned.");
+        if (departmentId.equals(this.departmentId)) throw new ConflictException("The complaint is already in this department.");
         this.departmentId = departmentId;
+        this.status = ComplaintStatus.UNDER_REVIEW;
+    }
+
+    public void recordAnalysis(String urgency, double confidence, String method, String rationale) {
+        this.aiUrgency = urgency;
+        this.aiConfidence = confidence;
+        this.aiMethod = method;
+        this.aiRationale = rationale;
     }
 
     /** BR-CMP-05: only permitted once resolved/closed -- also enforced by a DB CHECK
@@ -147,6 +164,10 @@ public class Complaint {
     }
 
     // --- getters ---
+    public String getAiUrgency() { return aiUrgency; }
+    public Double getAiConfidence() { return aiConfidence; }
+    public String getAiMethod() { return aiMethod; }
+    public String getAiRationale() { return aiRationale; }
     public UUID getId() { return id; }
     public String getReferenceNumber() { return referenceNumber; }
     public UUID getCitizenId() { return citizenId; }

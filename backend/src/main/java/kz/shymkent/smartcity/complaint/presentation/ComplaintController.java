@@ -103,7 +103,7 @@ public class ComplaintController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')")
-    public PageResponse<ComplaintSummary> queue(@RequestParam(required = false) String status,
+    public PageResponse<ComplaintSummary> queue(@RequestParam(required = false) kz.shymkent.smartcity.complaint.domain.ComplaintStatus status,
                                                  @RequestParam(required = false) UUID departmentId,
                                                  @RequestParam(defaultValue = "0") int page,
                                                  @RequestParam(defaultValue = "20") int size) {
@@ -114,9 +114,7 @@ public class ComplaintController {
         UUID scope = (principal.getRole() == Role.CITY_EXECUTIVE || principal.getRole() == Role.SYSTEM_ADMINISTRATOR)
                 ? departmentId
                 : principal.requireDepartmentId();
-        var parsedStatus = status == null || status.isBlank() ? null
-                : kz.shymkent.smartcity.complaint.domain.ComplaintStatus.valueOf(status.toUpperCase());
-        return listComplaintsUseCase.queue(scope, parsedStatus, pageable(page, size));
+        return listComplaintsUseCase.queue(scope, status, pageable(page, size));
     }
 
     @GetMapping("/{id}")
@@ -124,11 +122,12 @@ public class ComplaintController {
     public ComplaintDetail get(@PathVariable UUID id) {
         Complaint complaint = getComplaintDetailUseCase.loadEntity(id);
         authorizeView(complaint);
-        return getComplaintDetailUseCase.byId(id);
+        return CurrentUser.require().getRole() == Role.CITIZEN
+                ? getComplaintDetailUseCase.byId(id) : getComplaintDetailUseCase.byIdForStaff(id);
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')")
+    @PreAuthorize("hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')")
     public ResponseEntity<Void> updateStatus(@PathVariable UUID id, @Valid @RequestBody UpdateStatusRequest request) {
         updateComplaintStatusUseCase.updateStatus(id, request.status(), request.note(), CurrentUser.requireUserId());
         return ResponseEntity.noContent().build();

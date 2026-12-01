@@ -1,6 +1,7 @@
 package kz.shymkent.smartcity.task.domain;
 
 import jakarta.persistence.*;
+import kz.shymkent.smartcity.shared.exception.ConflictException;
 import kz.shymkent.smartcity.shared.exception.ValidationException;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -55,6 +56,10 @@ public class Task {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Version
+    @Column(nullable = false)
+    private long version;
+
     protected Task() {
     }
 
@@ -66,18 +71,36 @@ public class Task {
     }
 
     public void assign(UUID assigneeId) {
+        if (status.isFinished()) throw new ConflictException("A finished task cannot be assigned.");
         this.assigneeId = assigneeId;
-        this.status = TaskStatus.ASSIGNED;
+        if (status == TaskStatus.UNASSIGNED) this.status = TaskStatus.ASSIGNED;
     }
 
-    /** Mirrors the DB CHECK {@code status = 'UNASSIGNED' OR assignee_id IS NOT NULL}
-     *  client-side, so a bad request fails fast with a clear message instead of a raw
-     *  constraint-violation 500. */
-    public void changeStatus(TaskStatus newStatus) {
-        if (newStatus != TaskStatus.UNASSIGNED && assigneeId == null) {
-            throw new ValidationException("This task must be assigned to someone before it can move to " + newStatus + ".");
+    public void changeStatus(TaskStatus target, String reason) {
+        if (!status.next().contains(target)) {
+            throw new ConflictException("The task cannot move from " + status + " to " + target + ".");
         }
-        this.status = newStatus;
+        if ((target == TaskStatus.BLOCKED || (target == TaskStatus.RESOLVED && complaintId != null))
+                && (reason == null || reason.isBlank())) {
+            throw new ValidationException("A comment is required.");
+        }
+        this.status = target;
+    }
+
+    /** The complaint was handed to another department: the new one assigns its own people. */
+    public void moveToDepartment(UUID departmentId) {
+        this.departmentId = departmentId;
+        this.assigneeId = null;
+        this.status = TaskStatus.UNASSIGNED;
+    }
+
+    /** Follows the complaint. Returns false when nothing changed. */
+    public boolean follow(TaskStatus target) {
+        if (status == target || status == TaskStatus.CLOSED) return false;
+        if (target == TaskStatus.RESOLVED && assigneeId == null) target = TaskStatus.CLOSED;
+        if (target == TaskStatus.IN_PROGRESS && (assigneeId == null || status.isFinished())) return false;
+        this.status = target;
+        return true;
     }
 
     public UUID getId() { return id; }

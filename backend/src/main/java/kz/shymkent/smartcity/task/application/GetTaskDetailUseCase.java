@@ -39,6 +39,7 @@ public class GetTaskDetailUseCase {
                 .toList();
         return new TaskDetail(t.getId(), t.getComplaintId(), t.getTitle(), t.getDescription(), t.getStatus(),
                 t.getAssigneeId(), t.getDepartmentId(), t.getSlaDueAt(), t.isSlaPaused(), t.getCreatedAt(),
-                t.getUpdatedAt(), history, comments);
+                t.getUpdatedAt(), history, comments,
+                t.getStatus().next().stream().sorted().toList());
     }
 }

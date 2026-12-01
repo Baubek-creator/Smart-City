@@ -22,11 +22,15 @@ public record ComplaintSummary(
         boolean anonymous,
         Short rating,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        Instant slaDueAt,
+        String urgency,
+        boolean possibleDuplicate
 ) {
     public static ComplaintSummary from(Complaint c) {
         return new ComplaintSummary(c.getId(), c.getReferenceNumber(), c.getTitle(), c.getStatus(),
                 c.getCategoryId(), c.getDepartmentId(), c.getDistrictId(), c.getCitizenId() == null,
-                c.getRating(), c.getCreatedAt(), c.getUpdatedAt());
+                c.getRating(), c.getCreatedAt(), c.getUpdatedAt(),
+                c.getSlaDueAt(), c.getAiUrgency(), c.getDuplicateOfId() != null);
     }
 }

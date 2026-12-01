@@ -35,10 +35,16 @@ public class SubmitComplaintUseCase {
     private final ReferenceCodeGenerator referenceCodeGenerator;
     private final DomainEventPublisher eventPublisher;
     private final TransactionTemplate tx;
+    private final kz.shymkent.smartcity.referencedata.application.CityLocator cityLocator;
+    private final kz.shymkent.smartcity.referencedata.application.SlaPolicyLookup slaPolicies;
 
     public SubmitComplaintUseCase(ComplaintRepository complaintRepository, CategoryRepository categoryRepository,
                                    CategorizeComplaintUseCase categorizeComplaintUseCase,
-                                   ReferenceCodeGenerator referenceCodeGenerator, DomainEventPublisher eventPublisher, TransactionTemplate tx) {
+                                   ReferenceCodeGenerator referenceCodeGenerator, DomainEventPublisher eventPublisher, TransactionTemplate tx,
+                                   kz.shymkent.smartcity.referencedata.application.CityLocator cityLocator,
+                                   kz.shymkent.smartcity.referencedata.application.SlaPolicyLookup slaPolicies) {
+        this.cityLocator = cityLocator;
+        this.slaPolicies = slaPolicies;
         this.complaintRepository = complaintRepository;
         this.categoryRepository = categoryRepository;
         this.categorizeComplaintUseCase = categorizeComplaintUseCase;
@@ -51,6 +57,14 @@ public class SubmitComplaintUseCase {
         String title = requireNonBlank(command.title(), "Title is required.");
         String description = requireNonBlank(command.description(), "Description is required.");
 
+        if ((command.latitude() == null) != (command.longitude() == null)) {
+            throw new ValidationException("Both latitude and longitude are required.");
+        }
+        UUID district = command.districtId();
+        if (command.latitude() != null) district = cityLocator.districtAt(command.latitude(), command.longitude());
+        else if (district != null) cityLocator.requireDistrict(district);
+        final UUID districtId = district;
+
         ComplaintCategorySuggestion aiSuggestion = null;
         String categoryCode = command.categoryCode();
         if (categoryCode == null || categoryCode.isBlank()) {
@@ -60,11 +74,11 @@ public class SubmitComplaintUseCase {
 
         final String selectedCategory = categoryCode;
         final ComplaintCategorySuggestion suggestion = aiSuggestion;
-        return tx.execute(status -> persist(command, title, description, selectedCategory, suggestion));
+        return tx.execute(status -> persist(command, title, description, selectedCategory, suggestion, districtId));
     }
 
     private SubmitResult persist(Command command, String title, String description, String categoryCode,
-                                 ComplaintCategorySuggestion aiSuggestion) {
+                                 ComplaintCategorySuggestion aiSuggestion, UUID districtId) {
         Category category = categoryRepository.findByCode(categoryCode)
                 .or(() -> categoryRepository.findByCode("OTHER"))
                 .orElseThrow(() -> new ApplicationException("REFERENCE_DATA_MISSING",
@@ -88,11 +102,20 @@ public class SubmitComplaintUseCase {
         String referenceNumber = referenceCodeGenerator.next("CMP");
 
         Complaint complaint = new Complaint(referenceNumber, citizenId, anonymousToken, category.getId(),
-                departmentId, command.districtId(), title, description, geolocation, command.addressText());
+                departmentId, districtId, title, description, geolocation, command.addressText());
+        complaint.setSlaDueAt(slaPolicies.dueAt(category.getId(), departmentId, java.time.Instant.now()));
+        if (aiSuggestion != null) {
+            complaint.recordAnalysis(aiSuggestion.urgency().name(), aiSuggestion.confidence(), aiSuggestion.method(),
+                    aiSuggestion.rationale());
+        }
+        if (geolocation != null) {
+            complaintRepository.findNearbyOpen(category.getId(), command.latitude(), command.longitude())
+                    .ifPresent(complaint::markDuplicateOf);
+        }
         complaintRepository.save(complaint);
 
         eventPublisher.publish(new ComplaintCreatedEvent(complaint.getId(), referenceNumber, title, description,
-                citizenId, category.getId(), departmentId, command.districtId()));
+                citizenId, category.getId(), departmentId, districtId, complaint.getSlaDueAt()));
 
         Urgency urgency = aiSuggestion != null ? aiSuggestion.urgency() : null;
         return new SubmitResult(complaint.getId(), referenceNumber, anonymousToken, category.getCode(), urgency, aiSuggestion);

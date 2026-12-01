@@ -18,8 +18,11 @@ public class AssignTaskUseCase {
     private final TaskRepository taskRepository;
     private final DepartmentAccessPolicy access;
     private final TaskStatusHistoryRepository historyRepository;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
-    public AssignTaskUseCase(DepartmentAccessPolicy access, TaskRepository taskRepository, TaskStatusHistoryRepository historyRepository) {
+    public AssignTaskUseCase(DepartmentAccessPolicy access, TaskRepository taskRepository, TaskStatusHistoryRepository historyRepository,
+                             org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.taskRepository = taskRepository;
         this.access = access;
         this.historyRepository = historyRepository;
@@ -34,5 +37,7 @@ public class AssignTaskUseCase {
         task.assign(assigneeId);
         taskRepository.save(task);
         historyRepository.save(new TaskStatusHistoryEntry(taskId, previous, task.getStatus(), "Assigned.", changedBy));
+        events.publishEvent(new TaskStatusChangedEvent(taskId, task.getComplaintId(), task.getStatus(), null, changedBy));
+        events.publishEvent(new TaskAssignedEvent(taskId, assigneeId, task.getTitle(), task.getSlaDueAt()));
     }
 }

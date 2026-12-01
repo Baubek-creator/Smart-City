@@ -13,12 +13,9 @@ public class ComplaintCreatedTaskListener {
 
 
     private final TaskRepository taskRepository;
-    private final long slaHours;
 
-    public ComplaintCreatedTaskListener(TaskRepository taskRepository,
-            @org.springframework.beans.factory.annotation.Value("${app.sla.default-hours:72}") long slaHours) {
+    public ComplaintCreatedTaskListener(TaskRepository taskRepository) {
         this.taskRepository = taskRepository;
-        this.slaHours = slaHours;
     }
 
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
@@ -27,7 +24,7 @@ public class ComplaintCreatedTaskListener {
             return; // idempotency guard for redelivery, backed by the UNIQUE constraint below
         }
         Task task = new Task(event.complaintId(), event.title(), event.description(), event.departmentId());
-        task.setSlaDueAt(java.time.Instant.now().plus(slaHours, java.time.temporal.ChronoUnit.HOURS));
+        task.setSlaDueAt(event.slaDueAt());
         taskRepository.save(task);
     }
 }
