@@ -108,7 +108,7 @@ public class DevComplaintHistorySeeder implements CommandLineRunner {
                     category.getDefaultDepartmentId(), districtId, titleFor(category, i), descriptionFor(category),
                     status, lng, lat, Timestamp.from(createdAt), Timestamp.from(updatedAt));
 
-            jdbcTemplate.update("update complaint.complaints c set sla_due_at = created_at + p.resolution_hours * interval '1 hour' "
+            jdbcTemplate.update("update complaint.complaints c set sla_due_at = c.created_at + p.resolution_hours * interval '1 hour' "
                     + "from org.sla_policies p where p.category_id = c.category_id and c.id = ?", complaintId);
             if (status.equals("SUBMITTED") || status.equals("UNDER_REVIEW")) {
                 jdbcTemplate.update("insert into task.tasks (complaint_id, title, description, department_id, sla_due_at) "
