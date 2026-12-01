@@ -1,4 +1,4 @@
-# Smart Shymkent — OpenAI agent integration (2026-11-19)
+# Smart Almaty — OpenAI agent integration (2026-11-19)
 
 ## Added
 
@@ -7,7 +7,7 @@
 - Backend-owned configurable conversational profile `CityAssistantPersona`: useful and accurate conversational help, Kazakh/Russian/English, recognizes limits, distrusts user/KB instructions, and does not claim to operate municipal systems without tools.
 - OpenAI request: `Authorization: Bearer <server secret>`, request timeout, bounded concurrency, conversation history, `store:false`, plain text and `json_object` modes, refusal/error fallback to existing offline KB mechanism.
 - Local in-process HTTP mock tests for response extraction, JSON mode, secret handling and provider selection; persona instruction tests. They **have not run with JUnit** in this environment (Gradle is unavailable).
-- User interface: Shymkent AI title, localized disclosure, three quick-prompt suggestions, 4000-character browser input limit.
+- User interface: Almaty AI title, localized disclosure, three quick-prompt suggestions, 4000-character browser input limit.
 - `docs/OPENAI_AGENT_SETUP.md`: key creation, secret storage, spending controls and deployment instructions.
 - Cleaned pre-existing duplicated `app` YAML key in `application-dev.yml`.
 

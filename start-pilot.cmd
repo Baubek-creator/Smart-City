@@ -13,6 +13,10 @@ if errorlevel 1 (
     exit /b 1
 )
 :docker_ready
+for /f %%P in ('docker ps -q --filter "publish=5173"') do (
+    echo Port 5173 is used by the main environment. Run stop.cmd first.
+    exit /b 1
+)
 for %%C in (pilot-n24-pg pilot-n24-mail pilot-n24-api) do (
     docker inspect --type container %%C >nul 2>&1 || (
         echo Cannot start: %%C is missing. Verify the pilot data and backups before restoring it.
