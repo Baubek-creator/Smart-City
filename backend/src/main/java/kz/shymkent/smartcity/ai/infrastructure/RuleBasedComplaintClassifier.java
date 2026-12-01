@@ -25,77 +25,70 @@ import java.util.Map;
 @Component
 public class RuleBasedComplaintClassifier {
 
+    // Every entry is matched against whole words. A trailing * allows an ending, so "дорожн*"
+    // covers "дорожное" while "яма" never matches inside "прямая". Several words form a phrase.
     private static final Map<String, List<String>> CATEGORY_KEYWORDS = new LinkedHashMap<>();
     private static final List<String> CRITICAL_KEYWORDS = List.of(
-            "авария", "апат", "emergency", "прорыв", "жарылыс", "explosion", "пожар", "өрт", "fire",
-            "электр тогы", "оголенный провод", "exposed wire", "газ иіс", "запах газа", "gas leak");
+            "авари*", "апат*", "emergency", "прорыв*", "прорв*", "лопнул*", "жарылыс*", "explosion", "пожар*", "өрт", "өртен*", "fire",
+            "электр тог*", "оголен* провод*", "оголён* провод*", "exposed wire*", "газ иіс*", "запах* газ*", "пахнет газом", "gas leak", "burst");
     private static final List<String> HIGH_KEYWORDS = List.of(
-            "срочно", "жедел", "urgent", "опасно", "қауіпті", "dangerous", "течет", "ағып жатыр", "leaking",
-            "нет воды", "су жоқ", "no water", "открытый люк", "ашық люк", "open manhole");
+            "срочно", "жедел", "urgent*", "опасн*", "қауіпті", "dangerous", "течет", "течёт", "ағып жатыр", "leaking", "нет воды", "су жоқ", "no water", "открыт* люк*", "ашық люк*", "open manhole");
 
     static {
         CATEGORY_KEYWORDS.put("EDUCATION_SERVICES", List.of(
-                "зачисление в школу", "школьное питание", "очередь в детский сад",
-                "мектепке қабылдау", "балабақша кезегі", "school enrollment", "school meals", "kindergarten admission"));
+                "зачислен*", "школьн* питан*", "детск* сад*", "мектепке", "мектепте", "сабақ*", "балабақша*", "school enrol*", "school meal*", "kindergarten*"));
         CATEGORY_KEYWORDS.put("ROAD_SURFACE", List.of(
-                "яма", "ямы", "шұңқыр", "шұңқырлар", "pothole", "дорога", "жол", "road", "асфальт", "asphalt",
-                "трещина", "жарық", "crack"));
+                "яма", "ямы", "яму", "ямой", "ямами", "выбоин*", "колея", "колеи", "дорога", "дороге", "дороги", "дорогу", "дорожн*", "асфальт*", "трещин*", "проезж* част*", "тротуар*",
+                "шұңқыр*", "жол", "жолда*", "жолды*", "жолы", "жол жабын*", "pothole*", "road", "roads", "asphalt", "crack*", "carriageway"));
         CATEGORY_KEYWORDS.put("STREET_LIGHTING", List.of(
-                "фонарь", "шам", "streetlight", "light", "освещение", "жарық беру", "lighting", "не горит",
-                "жанбайды", "not working"));
+                "фонар*", "освещен*", "лампа", "лампы", "лампу", "не горит", "не горят", "темно", "нет света", "шам", "шамы", "шамдар*", "жарық", "жарығы", "жарықтандыр*",
+                "streetlight*", "street light*", "lamp*", "lighting"));
         CATEGORY_KEYWORDS.put("WASTE_COLLECTION", List.of(
-                "мусор", "қоқыс", "garbage", "waste", "trash", "контейнер", "бак", "bin", "не вывозят",
-                "шығармайды", "not collected"));
+                "мусор*", "отход*", "контейнер*", "свалк*", "помойк*", "бак", "баки", "баков", "гору пакетов", "қоқыс*", "қалдық*",
+                "garbage", "trash", "waste", "bin", "bins", "refuse"));
         CATEGORY_KEYWORDS.put("WATER_SUPPLY", List.of(
-                "вода", "су", "water", "водопровод", "құбыр", "pipe", "течет", "ағып", "leak", "прорыв трубы",
-                "құбыр жарылды", "burst pipe"));
+                "вода", "воды", "воду", "воде", "водой", "водопровод*", "водоснабж*", "кран", "крана", "труба", "трубу", "трубы", "напор*", "канализац*",
+                "су", "суы", "судың", "ауыз су", "құбыр*", "water", "pipe*", "tap", "leak*"));
     }
 
     public ComplaintCategorySuggestion classify(String title, String description) {
-        String text = normalize((title == null ? "" : title) + " " + (description == null ? "" : description));
+        List<String> words = words((title == null ? "" : title) + " " + (description == null ? "" : description));
 
         String bestCategory = "OTHER";
-        int bestScore = 0;
         List<String> bestMatches = List.of();
-
         for (Map.Entry<String, List<String>> entry : CATEGORY_KEYWORDS.entrySet()) {
-            List<String> matched = new ArrayList<>();
-            for (String keyword : entry.getValue()) {
-                if (text.contains(keyword)) {
-                    matched.add(keyword);
-                }
-            }
-            if (matched.size() > bestScore) {
-                bestScore = matched.size();
+            List<String> matched = entry.getValue().stream().filter(k -> matches(words, k)).toList();
+            if (matched.size() > bestMatches.size()) {
                 bestCategory = entry.getKey();
                 bestMatches = matched;
             }
         }
 
-        Urgency urgency = urgencyOf(text);
-        double confidence = bestScore == 0 ? 0.2 : Math.min(0.5 + 0.15 * bestScore, 0.95);
-        String rationale = bestScore == 0
+        Urgency urgency = CRITICAL_KEYWORDS.stream().anyMatch(k -> matches(words, k)) ? Urgency.CRITICAL
+                : HIGH_KEYWORDS.stream().anyMatch(k -> matches(words, k)) ? Urgency.HIGH : Urgency.MEDIUM;
+        double confidence = bestMatches.isEmpty() ? 0.2 : Math.min(0.5 + 0.15 * bestMatches.size(), 0.95);
+        List<String> shown = bestMatches.stream().map(k -> k.replace("*", "")).toList();
+        String rationale = shown.isEmpty()
                 ? "No known keywords matched; routed to a general category for manual triage."
-                : "Matched keyword(s): " + String.join(", ", bestMatches) + ".";
-
-        return new ComplaintCategorySuggestion(bestCategory, urgency, confidence, bestMatches, "RULE_BASED", rationale);
+                : "Matched keyword(s): " + String.join(", ", shown) + ".";
+        return new ComplaintCategorySuggestion(bestCategory, urgency, confidence, shown, "RULE_BASED", rationale);
     }
 
-    private Urgency urgencyOf(String normalizedText) {
-        for (String keyword : CRITICAL_KEYWORDS) {
-            if (normalizedText.contains(keyword)) {
-                return Urgency.CRITICAL;
-            }
-        }
-        for (String keyword : HIGH_KEYWORDS) {
-            if (normalizedText.contains(keyword)) {
-                return Urgency.HIGH;
-            }
-        }
-        return normalizedText.trim().length() < 25 ? Urgency.LOW : Urgency.MEDIUM;
+    private static List<String> words(String text) {
+        return java.util.Arrays.stream(text.toLowerCase(Locale.forLanguageTag("ru")).split("[^\\p{L}\\p{N}]+"))
+                .filter(v -> !v.isEmpty()).toList();
     }
 
-    private String normalize(String text) {
-        return text.toLowerCase(Locale.forLanguageTag("ru")).trim();
+    private static boolean matches(List<String> words, String keyword) {
+        String[] parts = keyword.split(" ");
+        for (int start = 0; start + parts.length <= words.size(); start++) {
+            boolean all = true;
+            for (int i = 0; i < parts.length && all; i++) {
+                String word = words.get(start + i);
+                all = parts[i].endsWith("*") ? word.startsWith(parts[i].substring(0, parts[i].length() - 1)) : word.equals(parts[i]);
+            }
+            if (all) return true;
+        }
+        return false;
     }
 }

@@ -15,9 +15,9 @@ final class LocalAssistantReplies {
 
     private static final Set<String> HELLOS = Set.of(
             "привет", "здравствуйте", "здравствуй", "здрасте", "салют",
-            "сәлем", "салем", "сәлеметсіз", "ассалаумағалейкум",
-            "hello", "hi", "hey", "good", "morning");
-    private static final Set<String> GOODBYES = Set.of("пока", "до", "свидания", "сау", "бол", "bye", "goodbye");
+            "сәлем", "салем", "сәлеметсіз", "бе", "ассалаумағалейкум", "hello", "hi", "hey");
+    private static final Set<String> GOODBYES = Set.of("пока", "пока пока", "до свидания", "до встречи", "всего доброго",
+            "сау бол", "сау болыңыз", "bye", "goodbye", "bye bye", "see you");
 
     static Optional<Reply> answer(String message, String preferredLanguage) {
         if (message == null || message.isBlank()) return Optional.empty();
@@ -29,7 +29,7 @@ final class LocalAssistantReplies {
         String[] words = clean.split(" ");
         boolean shortMessage = words.length <= 5;
 
-        if (shortMessage && (containsAny(words, HELLOS) || clean.equals("добрый день")
+        if (shortMessage && (onlyFrom(words, HELLOS) || clean.equals("good morning") || clean.equals("добрый день")
                 || clean.equals("добрый вечер") || clean.equals("қайырлы күн"))) {
             return Optional.of(new Reply(switch (lang) {
                 case "kk" -> "Сәлеметсіз бе! Мен Smart Shymkent көмекшісімін. Өтініш беру, оның мәртебесін тексеру немесе қабылдауға жазылу туралы сұраңыз. Қалай көмектесейін?";
@@ -54,7 +54,7 @@ final class LocalAssistantReplies {
                 default -> "Пожалуйста! Если понадобится помощь, обращайся.";
             }, 0.95));
         }
-        if (shortMessage && (containsAny(words, GOODBYES) || clean.equals("see you"))) {
+        if (GOODBYES.contains(clean)) {
             return Optional.of(new Reply(switch (lang) {
                 case "kk" -> "Сау болыңыз! Көмек керек болса, қайта жазыңыз.";
                 case "en" -> "Goodbye! You're welcome back anytime.";
@@ -130,9 +130,9 @@ final class LocalAssistantReplies {
         return Optional.empty();
     }
 
-    private static boolean containsAny(String[] words, Set<String> candidates) {
-        for (String word : words) if (candidates.contains(word)) return true;
-        return false;
+    private static boolean onlyFrom(String[] words, Set<String> allowed) {
+        for (String word : words) if (!allowed.contains(word)) return false;
+        return true;
     }
 
     private static String languageFor(String normalized, String preferred) {

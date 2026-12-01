@@ -51,7 +51,7 @@ public class AskAssistantUseCase {
     private static final Set<String> SEARCH_STOP_WORDS = Set.of(
             "what", "where", "when", "why", "how", "who", "which", "the", "and", "for", "you",
             "your", "are", "was", "were", "can", "could", "would", "with", "from", "about", "please",
-            "что", "как", "где", "когда", "почему", "какой", "какая", "какие", "это", "для", "мне",
+            "пока", "нет", "делать", "если", "что", "как", "где", "когда", "почему", "какой", "какая", "какие", "это", "для", "мне",
             "меня", "тебя", "можно", "нужно", "сколько", "или", "про", "при", "есть",
             "қалай", "қайда", "қандай", "қашан", "үшін", "мен", "және", "бар", "бұл");
     private static final int MAX_CONTEXT_ARTICLES = 3;
@@ -99,7 +99,7 @@ public class AskAssistantUseCase {
             escalate = false;
         } else if (topScore > 0) {
             confidence = Math.min(0.4 + 0.12 * topScore, 0.95);
-            escalate = confidence < 0.35;
+            escalate = false;
             Optional<String> llmAnswer = chatClient.isAvailable()
                     ? chatClient.completeConversation(groundedSystemPrompt(lang), history, ragPrompt(message, ranked), false)
                     : Optional.empty();
@@ -247,7 +247,7 @@ public class AskAssistantUseCase {
             Set<String> docTokens = tokenize(candidate.getTitle() + " " + candidate.getBody());
             int score = 0;
             for (String token : queryTokens) {
-                if (docTokens.contains(token)) {
+                if (docTokens.stream().anyMatch(d -> sameWord(token, d))) {
                     score++;
                 }
             }
@@ -257,6 +257,15 @@ public class AskAssistantUseCase {
         }
         scored.sort(Comparator.comparingInt(ScoredArticle::score).reversed());
         return scored.size() > MAX_CONTEXT_ARTICLES ? scored.subList(0, MAX_CONTEXT_ARTICLES) : scored;
+    }
+
+    /** Word forms: "мусор"/"мусора", "вывозят"/"вывоз". Short words must match exactly. */
+    static boolean sameWord(String a, String b) {
+        if (a.equals(b)) return true;
+        int shorter = Math.min(a.length(), b.length());
+        if (shorter < 5 || Math.abs(a.length() - b.length()) > 3) return false;
+        int stem = Math.max(5, shorter - 2);
+        return a.regionMatches(0, b, 0, stem);
     }
 
     private Set<String> tokenize(String text) {
@@ -278,9 +287,9 @@ public class AskAssistantUseCase {
 
     private String fallbackMessage(String lang) {
         return switch (lang) {
-            case "ru" -> "Сейчас не удалось получить ответ от ИИ-модели. Я пока могу подсказать, как подать обращение, проверить его статус или записаться на приём в Smart Shymkent. Для других вопросов попробуйте ещё раз позже.";
-            case "en" -> "The AI model is unavailable right now. I can still guide you through submitting a city issue, tracking it, or booking an appointment in Smart Shymkent. Please try other questions again later.";
-            default -> "Қазір ЖИ моделінен жауап алу мүмкін болмады. Smart Shymkent порталында өтініш беру, оның мәртебесін тексеру немесе қабылдауға жазылу жолын түсіндіре аламын. Басқа сұрақты кейінірек қайталап көріңіз.";
+            case "ru" -> "У меня нет проверенного ответа на этот вопрос. Я могу подсказать, как подать обращение, проверить его статус, записаться на приём и каковы сроки рассмотрения. Если вопрос к городской службе, отправьте обращение, и на него ответит сотрудник.";
+            case "en" -> "I have no verified answer to this question. I can explain how to submit a city issue, track it, book an appointment and how long a review takes. If your question is for a city service, send a request and an employee will reply.";
+            default -> "Бұл сұраққа тексерілген жауабым жоқ. Өтініш беру, оның мәртебесін тексеру, қабылдауға жазылу жолын және қарау мерзімдерін түсіндіре аламын. Сұрағыңыз қала қызметіне қатысты болса, өтініш жіберіңіз, оған қызметкер жауап береді.";
         };
     }
 
