@@ -53,6 +53,7 @@ public class GenerateTimeSlotsUseCase {
             throw new ValidationException("End time must be after start time.");
         }
 
+        if (windowStart.isBefore(Instant.now())) throw new ValidationException("Slots can only be created in the future.");
         if (Duration.between(windowStart, windowEnd).toMinutes() / durationMinutes > 1000) {
             throw new ValidationException("Generate at most 1000 time slots per request.");
         }

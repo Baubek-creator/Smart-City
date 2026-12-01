@@ -50,26 +50,35 @@ public class Appointment {
         this.referenceCode = referenceCode;
     }
 
-    public void cancel() {
+    public void cancel(Instant slotStart, Instant now) {
         requireStatus(AppointmentStatus.BOOKED);
+        require(now.isBefore(slotStart), "The appointment has already started.");
         this.status = AppointmentStatus.CANCELLED;
-        this.cancelledAt = Instant.now();
+        this.cancelledAt = now;
     }
 
-    public void checkIn() {
+    public void checkIn(Instant slotStart, Instant slotEnd, Instant now) {
         requireStatus(AppointmentStatus.BOOKED);
+        require(!now.isBefore(slotStart.minusSeconds(30 * 60)) && now.isBefore(slotEnd),
+                "Check-in opens 30 minutes before the appointment.");
         this.status = AppointmentStatus.CHECKED_IN;
-        this.checkedInAt = Instant.now();
+        this.checkedInAt = now;
     }
 
-    public void complete() {
+    public void complete(Instant slotStart, Instant now) {
         requireStatus(AppointmentStatus.CHECKED_IN);
+        require(!now.isBefore(slotStart), "The appointment has not started yet.");
         this.status = AppointmentStatus.COMPLETED;
     }
 
-    public void markNoShow() {
+    public void markNoShow(Instant slotStart, Instant now) {
         requireStatus(AppointmentStatus.BOOKED);
+        require(!now.isBefore(slotStart.plusSeconds(15 * 60)), "A no-show can be recorded 15 minutes after the start.");
         this.status = AppointmentStatus.NO_SHOW;
+    }
+
+    private static void require(boolean ok, String message) {
+        if (!ok) throw new kz.shymkent.smartcity.shared.exception.ConflictException(message);
     }
 
     private void requireStatus(AppointmentStatus expected) {

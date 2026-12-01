@@ -13,8 +13,11 @@ import java.util.UUID;
 public class CancelAppointmentUseCase {
 
     private final AppointmentRepository appointmentRepository;
+    private final kz.shymkent.smartcity.appointment.infrastructure.TimeSlotRepository slots;
 
-    public CancelAppointmentUseCase(AppointmentRepository appointmentRepository) {
+    public CancelAppointmentUseCase(AppointmentRepository appointmentRepository,
+                                    kz.shymkent.smartcity.appointment.infrastructure.TimeSlotRepository slots) {
+        this.slots = slots;
         this.appointmentRepository = appointmentRepository;
     }
 
@@ -25,7 +28,7 @@ public class CancelAppointmentUseCase {
         if (!appointment.getCitizenId().equals(citizenId)) {
             throw new ForbiddenException("You can only cancel your own appointments.");
         }
-        appointment.cancel();
+        appointment.cancel(slots.findById(appointment.getTimeSlotId()).orElseThrow().getStartsAt(), java.time.Instant.now());
         appointmentRepository.save(appointment);
     }
 }

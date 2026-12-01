@@ -27,9 +27,12 @@ public class BookAppointmentUseCase {
     private final TimeSlotRepository timeSlotRepository;
     private final AppointmentRepository appointmentRepository;
     private final ReferenceCodeGenerator referenceCodeGenerator;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     public BookAppointmentUseCase(TimeSlotRepository timeSlotRepository, AppointmentRepository appointmentRepository,
-                                   ReferenceCodeGenerator referenceCodeGenerator) {
+                                   ReferenceCodeGenerator referenceCodeGenerator,
+                                   org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
         this.timeSlotRepository = timeSlotRepository;
         this.appointmentRepository = appointmentRepository;
         this.referenceCodeGenerator = referenceCodeGenerator;
@@ -49,9 +52,13 @@ public class BookAppointmentUseCase {
             appointmentRepository.save(appointment);
             appointmentRepository.flush();
         } catch (DataIntegrityViolationException e) {
+            if (String.valueOf(e.getMostSpecificCause().getMessage()).contains("ux_appointments_citizen_slot")) {
+                throw new ConflictException("You already have an appointment for this time.");
+            }
             throw new ConflictException("This time slot is no longer available, or you already have the "
                     + "maximum of 3 active appointments.");
         }
+        events.publishEvent(new AppointmentBookedEvent(citizenId, referenceCode, slot.getStartsAt()));
         return appointment;
     }
 }

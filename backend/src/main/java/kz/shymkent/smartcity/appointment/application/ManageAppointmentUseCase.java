@@ -41,22 +41,36 @@ public class ManageAppointmentUseCase {
     @Transactional
     public void checkIn(UUID appointmentId) {
         Appointment appointment = load(appointmentId);
-        appointment.checkIn();
+        var slot = slot(appointment);
+        appointment.checkIn(slot.getStartsAt(), slot.getEndsAt(), java.time.Instant.now());
         appointmentRepository.save(appointment);
     }
 
     @Transactional
     public void complete(UUID appointmentId) {
         Appointment appointment = load(appointmentId);
-        appointment.complete();
+        appointment.complete(slot(appointment).getStartsAt(), java.time.Instant.now());
         appointmentRepository.save(appointment);
     }
 
     @Transactional
     public void markNoShow(UUID appointmentId) {
         Appointment appointment = load(appointmentId);
-        appointment.markNoShow();
+        appointment.markNoShow(slot(appointment).getStartsAt(), java.time.Instant.now());
         appointmentRepository.save(appointment);
+    }
+
+    private kz.shymkent.smartcity.appointment.domain.TimeSlot slot(Appointment appointment) {
+        return slots.findById(appointment.getTimeSlotId()).orElseThrow(() -> new ResourceNotFoundException("Slot not found."));
+    }
+
+    /** Front desk: the code encoded in the resident's QR. */
+    @Transactional(readOnly = true)
+    public Appointment byReference(String code) {
+        var appointment = appointmentRepository.findByReferenceCode(code.trim().toUpperCase(java.util.Locale.ROOT))
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found."));
+        requireSlotAccess(appointment.getTimeSlotId());
+        return appointment;
     }
 
     private Appointment load(UUID id) {

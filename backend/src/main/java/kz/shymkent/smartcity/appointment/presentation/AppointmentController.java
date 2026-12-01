@@ -58,8 +58,11 @@ public class AppointmentController {
 
     @GetMapping("/slots")
     @PreAuthorize("permitAll()")
-    public List<SlotSummary> slots(@RequestParam UUID serviceId, @RequestParam String from, @RequestParam String to) {
-        return listAvailableSlotsUseCase.availableForService(serviceId, Instant.parse(from), Instant.parse(to));
+    public List<SlotSummary> slots(@RequestParam UUID serviceId, @RequestParam Instant from, @RequestParam Instant to) {
+        if (!to.isAfter(from) || java.time.Duration.between(from, to).toDays() > 62) {
+            throw new kz.shymkent.smartcity.shared.exception.ValidationException("Choose a period of up to two months.");
+        }
+        return listAvailableSlotsUseCase.availableForService(serviceId, from, to);
     }
 
     @GetMapping("/staff/slots")
@@ -82,8 +85,7 @@ public class AppointmentController {
     @PreAuthorize("hasRole('CITIZEN')")
     public ResponseEntity<AppointmentResponse> book(@Valid @RequestBody BookAppointmentRequest request) {
         Appointment appointment = bookAppointmentUseCase.book(CurrentUser.requireUserId(), request.timeSlotId());
-        String qr = Base64.getEncoder().encodeToString(qrCodeGenerator.generatePng(appointment.getReferenceCode(), 300));
-        return ResponseEntity.status(201).body(AppointmentResponse.from(appointment, qr));
+        return ResponseEntity.status(201).body(view(appointment, true));
     }
 
     @GetMapping("/mine")
@@ -91,7 +93,7 @@ public class AppointmentController {
     public PageResponse<AppointmentResponse> mine(@RequestParam(defaultValue = "0") int page,
                                                    @RequestParam(defaultValue = "20") int size) {
         return PageResponse.of(appointmentRepository.findByCitizenIdOrderByBookedAtDesc(CurrentUser.requireUserId(), pageable(page, size)),
-                a -> AppointmentResponse.from(a, null));
+                a -> view(a, a.getStatus() == kz.shymkent.smartcity.appointment.domain.AppointmentStatus.BOOKED));
     }
 
     @GetMapping
@@ -99,7 +101,13 @@ public class AppointmentController {
     public List<AppointmentResponse> forSlot(@RequestParam UUID timeSlotId) {
         manageAppointmentUseCase.requireSlotAccess(timeSlotId);
         return appointmentRepository.findByTimeSlotIdIn(List.of(timeSlotId)).stream()
-                .map(a -> AppointmentResponse.from(a, null)).toList();
+                .map(a -> view(a, false)).toList();
+    }
+
+    @GetMapping("/by-reference/{code}")
+    @PreAuthorize("hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')")
+    public AppointmentResponse byReference(@PathVariable String code) {
+        return view(manageAppointmentUseCase.byReference(code), false);
     }
 
     @PostMapping("/{id}/cancel")
@@ -128,6 +136,12 @@ public class AppointmentController {
     public ResponseEntity<Void> noShow(@PathVariable UUID id) {
         manageAppointmentUseCase.markNoShow(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private AppointmentResponse view(Appointment a, boolean withQr) {
+        var slot = timeSlotRepository.findById(a.getTimeSlotId()).orElseThrow();
+        return AppointmentResponse.from(a, slot, withQr
+                ? Base64.getEncoder().encodeToString(qrCodeGenerator.generatePng(a.getReferenceCode(), 300)) : null);
     }
 
     private Pageable pageable(int page, int size) {
