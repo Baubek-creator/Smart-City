@@ -42,8 +42,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             int used = general.get(key, k -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
             int allowedNow = known ? limits.account() : limits.address();
             if (used > allowedNow) {
-                if (used == allowedNow + 1) refuse(request, response);
-                else response.sendError(429);
+                refuse(request, response, used == allowedNow + 1);
                 return;
             }
         }
@@ -67,7 +66,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
                 allowed = budget.consume(route, identity, capacity);
             }
             if (!allowed) {
-                refuse(request, response);
+                refuse(request, response, true);
                 return;
             }
         }
@@ -77,8 +76,9 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         return address.of(request);
     }
 
-    private void refuse(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        audit.refused("RATE_LIMITED", request.getMethod(), request.getRequestURI());
+    private void refuse(HttpServletRequest request, HttpServletResponse response, boolean record) throws IOException {
+        // One record per identity and minute: a flood must not fill the audit log.
+        if (record) audit.refused("RATE_LIMITED", request.getMethod(), request.getRequestURI());
         response.setStatus(429);
         response.setHeader("Retry-After", "60");
         response.setContentType("application/json");
