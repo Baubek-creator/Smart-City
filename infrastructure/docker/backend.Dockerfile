@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system appgroup && useradd --system --create-home --gid appgroup appuser
 WORKDIR /app
-COPY --from=build /app/build/libs/smart-shymkent-backend.jar ./app.jar
+COPY --from=build /app/build/libs/smart-almaty-backend.jar ./app.jar
 RUN mkdir -p /app/data/attachments && chown -R appuser:appgroup /app
 USER appuser
 EXPOSE 8080

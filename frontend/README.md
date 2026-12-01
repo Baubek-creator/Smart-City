@@ -1,4 +1,4 @@
-# Smart Shymkent — Frontend
+# Smart Almaty — Frontend
 
 React 18 + TypeScript + Vite SPA, PWA-enabled. Implements the full auth flow (roadmap
 Phase 3) plus a page each for all 10 mini-projects (see `/CONTINUATION.md` at the repo

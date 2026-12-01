@@ -17,9 +17,9 @@ try:
     seconds = time.monotonic() - start
     if seconds > float(os.environ.get("MONITOR_MAX_SECONDS", "5")):
         raise TimeoutError("latency threshold exceeded")
-    print(json.dumps({"service": "smart-shymkent", "ok": True, "latency_seconds": round(seconds, 3)}))
+    print(json.dumps({"service": "smart-almaty", "ok": True, "latency_seconds": round(seconds, 3)}))
 except Exception as error:
-    event = {"service": "smart-shymkent", "ok": False, "reason": type(error).__name__}
+    event = {"service": "smart-almaty", "ok": False, "reason": type(error).__name__}
     print(json.dumps(event), file=sys.stderr)
     hook = os.environ.get("ALERT_WEBHOOK_URL")
     if hook:

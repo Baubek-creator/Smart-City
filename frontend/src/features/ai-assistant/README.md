@@ -9,7 +9,7 @@ Citizen-facing chatbot for municipal questions in kk / ru / en.
 - `aiApi.ts` — `chat()` (`POST /api/ai/chat`), `history()` (`GET /api/ai/chat/{id}`),
   plus `forecast()` for mini-project #10.
 
-Backend: `kz.shymkent.smartcity.ai`.
+Backend: `kz.almaty.smartcity.ai`.
 
 - Retrieval is keyword-overlap ranking over the curated KB (`ai.kb_article_translations`,
   6 articles × 3 languages); the top 3 matches become grounding context.
@@ -19,4 +19,4 @@ Backend: `kz.shymkent.smartcity.ai`.
   matched article's text directly, and greetings get a friendly canned reply. Either way it
   always answers — never a 500 — and low-confidence turns are flagged `escalated`.
 
-- To configure the Shymkent AI persona and API credentials, see `../../../../docs/OPENAI_AGENT_SETUP.md`.
+- To configure the Almaty AI persona and API credentials, see `../../../../docs/OPENAI_AGENT_SETUP.md`.

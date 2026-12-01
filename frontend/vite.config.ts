@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'Smart Shymkent',
-        short_name: 'Shymkent',
-        description: 'Municipal services platform for the city of Shymkent.',
+        name: 'Smart Almaty',
+        short_name: 'Almaty',
+        description: 'Municipal services platform for the city of Almaty.',
         theme_color: '#1f5f8b',
         background_color: '#f5f7f9',
         display: 'standalone',

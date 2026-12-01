@@ -20,4 +20,4 @@ if errorlevel 1 (
     )
     exit /b 1
 )
-echo Smart Shymkent is running at http://localhost:5173
+echo Smart Almaty is running at http://localhost:5173

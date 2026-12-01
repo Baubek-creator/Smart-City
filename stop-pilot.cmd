@@ -26,4 +26,4 @@ powershell.exe -NoProfile -Command ^
   "}"
 if errorlevel 1 exit /b 1
 for %%C in (%to_stop%) do docker stop %%C || exit /b 1
-echo Smart Shymkent stopped.
+echo Smart Almaty stopped.

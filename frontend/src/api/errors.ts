@@ -27,9 +27,9 @@ const TRANSLATED: Record<string, [string, string]> = {
     'Расширение файла не соответствует содержимому.',
     'Файл кеңейтімі мазмұнына сәйкес келмейді.',
   ],
-  'The location is outside Shymkent.': [
-    'Точка находится за пределами Шымкента.',
-    'Нүкте Шымкенттен тыс жерде.',
+  'The location is outside Almaty.': [
+    'Точка находится за пределами Алматы.',
+    'Нүкте Алматыдан тыс жерде.',
   ],
   'This category requires a location on the map.': [
     'Для этой категории укажите место на карте.',

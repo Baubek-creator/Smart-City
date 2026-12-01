@@ -44,7 +44,7 @@ export default function StaffLayout() {
     <div className="app-shell staff-shell">
       <aside className="app-sidebar">
         <div className="brand">
-          <span className="brand-mark">SS</span>
+          <span className="brand-mark">SA</span>
           {t('app.name')}
         </div>
         <nav>

@@ -6,7 +6,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
-group = "kz.shymkent"
+group = "kz.almaty"
 version = "0.1.0-SNAPSHOT"
 
 java {
@@ -108,5 +108,5 @@ tasks.withType<Test> {
 }
 
 tasks.named<BootJar>("bootJar") {
-    archiveFileName.set("smart-shymkent-backend.jar")
+    archiveFileName.set("smart-almaty-backend.jar")
 }

@@ -1,6 +1,6 @@
-# Smart Shymkent
+# Smart Almaty
 
-Municipal services platform for the city of Shymkent — citizen complaint management,
+Municipal services platform for the city of Almaty — citizen complaint management,
 GIS mapping, an AI assistant, task routing, appointment booking, dashboards, GPS fleet
 monitoring, an open data portal, and AI-based analysis and forecasting, built as a
 Spring Boot **modular monolith** with a single React SPA. This repository implements
@@ -57,7 +57,7 @@ Backend API directly: http://localhost:8080/api
 Health check: http://localhost:8080/actuator/health
 
 Demo staff accounts exist in the dev profile only: administrator, city executive, and a head and an employee
-for each of the four departments (`roads.head@smartshymkent.kz`, `education.staff@smartshymkent.kz` and so
+for each of the four departments (`roads.head@smartalmaty.kz`, `education.staff@smartalmaty.kz` and so
 on). Their password is `DEV_STAFF_PASSWORD` at the time an account is first created. Each asks for MFA setup
 on first sign-in. A citizen account can be created via the normal registration screen.
 
@@ -88,7 +88,7 @@ no verified answer. The forecast is a moving average with a linear trend, not ma
   accounts in MFA and reads their password from `DEV_STAFF_PASSWORD`. For an already enrolled employee, set `TEST_STAFF_TOTP_SECRET` for that test account.
   Set `BASE_URL` if the backend is running on a port other than 8080.
 
-Forecasts start next month and use complete months in Shymkent local time. Months without complaints
+Forecasts start next month and use complete months in Almaty local time. Months without complaints
 after the first observed month count as zero. Failed SMTP sends are retried twice, after 15 seconds and
 then after 1 minute. Pending retries are held in memory and are lost on application restart.
 
@@ -129,4 +129,4 @@ docs/        Architecture decision records + operational runbooks
 
 ## AI agent (OpenAI Responses API)
 
-The updated Shymkent AI agent uses a configurable OpenAI model and server-side key. See [`docs/OPENAI_AGENT_SETUP.md`](docs/OPENAI_AGENT_SETUP.md) for setup, API budgets and local tests. No API key is bundled.
+The updated Almaty AI agent uses a configurable OpenAI model and server-side key. See [`docs/OPENAI_AGENT_SETUP.md`](docs/OPENAI_AGENT_SETUP.md) for setup, API budgets and local tests. No API key is bundled.

@@ -1,1 +1,1 @@
-rootProject.name = "smart-shymkent-backend"
+rootProject.name = "smart-almaty-backend"

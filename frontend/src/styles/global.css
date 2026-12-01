@@ -1,5 +1,5 @@
 /* =============================================================================
- * Smart Shymkent — design system
+ * Smart Almaty — design system
  * Dependency-free (no Tailwind/MUI/etc, by deliberate project choice — see
  * CONTINUATION.md deviations log). Everything below is plain CSS driven by a
  * token set (`:root`) so the whole app can be re-themed from one place, the

@@ -7,7 +7,7 @@ spring:
       pool:
         size: 4
   application:
-    name: smart-shymkent-backend
+    name: smart-almaty-backend
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:prod}
 
@@ -88,7 +88,7 @@ app:
     password:
       min-length: 10
     mfa:
-      issuer: SmartShymkent
+      issuer: SmartAlmaty
       encryption-key: ${MFA_ENCRYPTION_KEY:}
       required-roles: DEPARTMENT_STAFF,DEPARTMENT_HEAD,CITY_EXECUTIVE,SYSTEM_ADMINISTRATOR,GIS_ANALYST,KNOWLEDGE_CURATOR
   cors:
@@ -98,7 +98,7 @@ app:
     api-key: ${AI_PROVIDER_API_KEY:}                      # legacy Gemini / Anthropic secret
     openai-api-key: ${OPENAI_API_KEY:}                   # OpenAI secret; server only
     openai-base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1/responses}
-    agent-name: ${AI_AGENT_NAME:Shymkent AI}
+    agent-name: ${AI_AGENT_NAME:Almaty AI}
     gemini-base-url: ${AI_GEMINI_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
     anthropic-base-url: ${AI_ANTHROPIC_BASE_URL:https://api.anthropic.com/v1/messages}
     anthropic-version: ${AI_ANTHROPIC_VERSION:2023-06-01}
@@ -135,4 +135,4 @@ i18n:
 logging:
   level:
     root: INFO
-    kz.shymkent.smartcity: INFO
+    kz.almaty.smartcity: INFO

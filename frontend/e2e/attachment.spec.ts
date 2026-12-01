@@ -7,8 +7,8 @@ test('download a tracked attachment with its tracking token', async ({ page, req
       title: 'Pothole near a crossing',
       description: 'Road surface needs repair.',
       categoryCode: 'ROAD_SURFACE',
-      latitude: 42.315,
-      longitude: 69.59,
+      latitude: 43.252,
+      longitude: 76.9057,
     },
   });
   expect(created.status()).toBe(201);

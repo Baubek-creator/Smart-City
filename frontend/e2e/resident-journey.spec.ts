@@ -52,8 +52,8 @@ test('submit an anonymous road complaint, then track it with its secret', async 
   await page.locator('#description').fill('Road surface needs repair after the rain.');
   await page.locator('#address').fill('Synthetic crossing 12');
   const coordinates = page.locator('form input[placeholder]').filter({ visible: true });
-  await coordinates.first().fill('42.315');
-  await coordinates.nth(1).fill('69.59');
+  await coordinates.first().fill('43.252');
+  await coordinates.nth(1).fill('76.9057');
   const saved = page.waitForResponse(
     (resp) => resp.url().endsWith('/api/complaints') && resp.request().method() === 'POST',
   );

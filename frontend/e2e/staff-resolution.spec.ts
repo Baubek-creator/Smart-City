@@ -46,13 +46,13 @@ test('resident sees the department resolution and can rate it', async ({ page, b
   await page.locator('#description').fill('Water supply at synthetic address.');
   await page.locator('#category').selectOption('WATER_SUPPLY');
   const coords = page.locator('form input[placeholder]');
-  await coords.first().fill('42.315');
-  await coords.nth(1).fill('69.59');
+  await coords.first().fill('43.252');
+  await coords.nth(1).fill('76.9057');
   await page.locator('form button[type=submit]').click();
   await expect(page.locator('.stat-value')).toContainText('CMP-');
-  const staff = await browser.newPage({ baseURL: 'http://127.0.0.1:15173' });
+  const staff = await browser.newPage({ baseURL: test.info().project.use.baseURL });
   try {
-    await login(staff, 'utilities.staff@smartshymkent.kz', staffPassword());
+    await login(staff, 'utilities.staff@smartalmaty.kz', staffPassword());
     let secret = process.env.TEST_UTILITIES_TOTP_SECRET;
     if (!secret) {
       await expect(staff).toHaveURL(/mfa-setup$/);
@@ -89,9 +89,9 @@ test('resident sees the department resolution and can rate it', async ({ page, b
     await own.locator('select').selectOption('4');
     await own.locator('button').last().click();
     await expect(own).toContainText('4/5');
-    const again = await browser.newPage({ baseURL: 'http://127.0.0.1:15173' });
+    const again = await browser.newPage({ baseURL: test.info().project.use.baseURL });
     try {
-      await login(again, 'utilities.staff@smartshymkent.kz', staffPassword());
+      await login(again, 'utilities.staff@smartalmaty.kz', staffPassword());
       // Every one-time code works once, so wait for the next 30-second step.
       await again.waitForTimeout(30500 - (Date.now() % 30000));
       await again.locator('main input[placeholder="123456"]').fill(totp(secret));

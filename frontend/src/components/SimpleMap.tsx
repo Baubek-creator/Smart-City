@@ -58,8 +58,8 @@ const SATELLITE = {
   maxZoom: 19,
 };
 
-const CENTER: [number, number] = [42.3167, 69.5967];
-const ZOOM = 12;
+const CENTER: [number, number] = [43.238, 76.9];
+const ZOOM = 11;
 
 /** Leaflet renders a string as HTML, and labels contain text typed by anyone. A node is always text. */
 function plainText(label: string): HTMLElement {

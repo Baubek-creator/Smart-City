@@ -9,7 +9,7 @@ CERT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../docker/certs" && pwd 2>/dev/nu
 openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
     -keyout "$CERT_DIR/dev.key" \
     -out "$CERT_DIR/dev.crt" \
-    -subj "/C=KZ/ST=Turkistan/L=Shymkent/O=Smart Shymkent Dev/CN=localhost"
+    -subj "/C=KZ/ST=Almaty/L=Almaty/O=Smart Almaty Dev/CN=localhost"
 
 echo "Wrote $CERT_DIR/dev.crt and $CERT_DIR/dev.key"
 echo "Next: uncomment the HTTPS server block in infrastructure/docker/nginx.conf,"

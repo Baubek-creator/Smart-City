@@ -32,7 +32,7 @@ exit /b 1
 :api_ready
 curl.exe -fsS -D - -o nul --max-time 3 http://127.0.0.1:5173/api/reference-data/categories 2>nul | findstr /i /c:"application/json" >nul
 if not errorlevel 1 (
-    echo Smart Shymkent is running at http://127.0.0.1:5173
+    echo Smart Almaty is running at http://127.0.0.1:5173
     exit /b 0
 )
 call npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort

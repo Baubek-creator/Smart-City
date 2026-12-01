@@ -1,7 +1,7 @@
 // Mirrors backend enums 1:1 (roadmap Phase 2 frontend task: "mirror enum values as
 // TypeScript literal types"). Keep in sync with:
-//   - kz.shymkent.smartcity.shared.security.Role
-//   - kz.shymkent.smartcity.user.domain.UserType / UserStatus
+//   - kz.almaty.smartcity.shared.security.Role
+//   - kz.almaty.smartcity.user.domain.UserType / UserStatus
 //   - the CHECK constraints in backend/src/main/resources/db/migration/V1__init_identity_org.sql
 
 export type Role =

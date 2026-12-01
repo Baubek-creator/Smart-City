@@ -54,7 +54,7 @@ export default function CitizenLayout() {
     <div className="app-shell citizen-shell">
       <header className="app-header">
         <NavLink to="/" end className="brand" onClick={() => setMenuOpen(false)}>
-          <span className="brand-mark">SS</span>
+          <span className="brand-mark">SA</span>
           <span className="brand-text">{t('app.name')}</span>
         </NavLink>
 

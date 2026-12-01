@@ -33,15 +33,15 @@ test('markup in a complaint title stays text on the staff map', async ({ page, r
       categoryCode: 'ROAD_SURFACE',
       title: '<img src=x onerror="window.__xss=1">',
       description: 'x',
-      latitude: 42.33,
-      longitude: 69.6,
+      latitude: 43.25,
+      longitude: 76.92,
     },
   });
   expect(created.status()).toBe(201);
   // The label builder is shared by the public and staff maps, so feed it through a stubbed response.
   const feature = {
     type: 'Feature',
-    geometry: { type: 'Point', coordinates: [69.6, 42.33] },
+    geometry: { type: 'Point', coordinates: [76.92, 43.25] },
     properties: {
       id: '1',
       layer: 'complaints',

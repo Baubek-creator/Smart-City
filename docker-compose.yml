@@ -44,7 +44,7 @@ services:
       AI_PROVIDER_API_KEY: ${AI_PROVIDER_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1/responses}
-      AI_AGENT_NAME: ${AI_AGENT_NAME:-Smart Shymkent}
+      AI_AGENT_NAME: ${AI_AGENT_NAME:-Smart Almaty}
       AI_CHAT_MODEL: ${AI_CHAT_MODEL:-gpt-4.1-mini}
       AI_GEMINI_BASE_URL: ${AI_GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
       AI_ANTHROPIC_BASE_URL: ${AI_ANTHROPIC_BASE_URL:-https://api.anthropic.com/v1/messages}

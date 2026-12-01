@@ -41,7 +41,7 @@ const demoPassword = process.env.DEV_STAFF_PASSWORD;
 const secrets = {};
 
 const signedIn = {};
-async function staffToken(email = 'roads.staff@smartshymkent.kz') {
+async function staffToken(email = 'roads.staff@smartalmaty.kz') {
   return (signedIn[email] ??= await signIn(email));
 }
 
@@ -93,8 +93,8 @@ test('resident submits a complaint with a photo and sees the staff status change
       json: {
         categoryCode: 'ROAD_SURFACE',
         title: 'Pothole on the road',
-        latitude: 42.315,
-        longitude: 69.59,
+        latitude: 43.252,
+        longitude: 76.9057,
         description: 'A pothole appeared near the intersection.',
       },
     })
@@ -105,7 +105,7 @@ test('resident submits a complaint with a photo and sees the staff status change
   await request(path + '/attachments', 201, { method: 'POST', token, form });
 
   const staff = await staffToken();
-  for (const [bounds, expected] of [['69,42,70,43', true], ['70,44,71,45', false]]) {
+  for (const [bounds, expected] of [['76,43,77,44', true], ['69,42,70,43', false]]) {
     const map = await (await request('/gis/map/internal?bounds=' + bounds, 200, { token: staff })).json();
     assert.equal(map.features.some((feature) => feature.properties.id === complaint.complaintId), expected);
   }
@@ -128,7 +128,7 @@ test('resident submits a complaint with a photo and sees the staff status change
 });
 
 async function verifyBookingRules(resident, staff) {
-  const admin = await staffToken('admin@smartshymkent.kz');
+  const admin = await staffToken('admin@smartalmaty.kz');
   const [service] = await (await request('/reference-data/services', 200, { token: resident })).json();
   const day = new Date(Date.now() + (2 + Math.floor(Math.random() * 300)) * 86400000).toISOString().slice(0, 10);
   const start = new Date(day + "T09:00:00+05:00").getTime();
@@ -163,7 +163,7 @@ async function verifyBookingRules(resident, staff) {
   for (const action of ['check-in', 'complete', 'no-show']) {
     await request(path + '/' + action, 403, { method: 'POST', token: staff });
   }
-  const education = await staffToken('education.staff@smartshymkent.kz');
+  const education = await staffToken('education.staff@smartalmaty.kz');
   for (const action of ['check-in', 'complete', 'no-show']) {
     await request(path + '/' + action, 409, { method: 'POST', token: education });
   }
@@ -179,7 +179,7 @@ test('complaint, task and deadline stay consistent', async () => {
   const submit = async (extra, expected = 201) =>
     (await request('/complaints', expected, {
       method: 'POST', token: resident,
-      json: { categoryCode: 'ROAD_SURFACE', title: 'Road', description: 'Road needs repair', latitude: 42.315, longitude: 69.59, ...extra },
+      json: { categoryCode: 'ROAD_SURFACE', title: 'Road', description: 'Road needs repair', latitude: 43.252, longitude: 76.9057, ...extra },
     })).json();
   const email = 'process-' + randomUUID() + '@example.com';
   const password = 'Kite-lamp-river-42';
@@ -187,7 +187,7 @@ test('complaint, task and deadline stay consistent', async () => {
   const session = await request('/auth/login', 200, { method: 'POST', json: { email, password } });
   const cookie = session.headers.get('set-cookie').split(';')[0];
   const resident = (await session.json()).accessToken;
-  const head = await staffToken('roads.head@smartshymkent.kz');
+  const head = await staffToken('roads.head@smartalmaty.kz');
   const status = (id, value, expected, note = 'Comment') =>
     request('/complaints/' + id + '/status', expected, { method: 'PATCH', token: head, json: { status: value, note } });
   const detail = async (id) => (await request('/complaints/' + id, 200, { token: head })).json();
@@ -196,6 +196,7 @@ test('complaint, task and deadline stay consistent', async () => {
     return page.items.find((t) => t.complaintId === id);
   };
 
+  await submit({ latitude: 42.315, longitude: 69.59 }, 400);
   await submit({ latitude: 51.5, longitude: -0.12 }, 400);
   await submit({ latitude: 999, longitude: 999 }, 400);
   await submit({ latitude: undefined, longitude: undefined, categoryCode: 'OTHER', districtId: randomUUID() }, 400);
@@ -272,14 +273,14 @@ test('complaint, task and deadline stay consistent', async () => {
   await request('/users/me', 200, { token: winner.accessToken });
   await request('/users/me', 200, { token: resident });
   await request('/auth/password', 400, { method: 'POST', token: resident, json: { currentPassword: 'wrong', newPassword: 'Another-kite-river-43' } });
-  await request('/auth/password', 400, { method: 'POST', token: resident, json: { currentPassword: password, newPassword: 'Shymkent2026!' } });
+  await request('/auth/password', 400, { method: 'POST', token: resident, json: { currentPassword: password, newPassword: 'SmartAlmaty2026!' } });
   await request('/auth/password', 204, { method: 'POST', token: resident, json: { currentPassword: password, newPassword: 'Another-kite-river-43' } });
   await request('/auth/logout', 204, { method: 'POST', token: resident });
   await request('/users/me', 401, { token: resident });
 });
 
 test('an invited employee chooses the password and loses access when disabled', async () => {
-  const admin = await staffToken('admin@smartshymkent.kz');
+  const admin = await staffToken('admin@smartalmaty.kz');
   const departments = await (await request('/reference-data/departments', 200)).json();
   const email = 'invited-' + randomUUID() + '@example.com';
   const created = await (

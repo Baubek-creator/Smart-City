@@ -1,4 +1,4 @@
-# Как устроен код Smart Shymkent
+# Как устроен код Smart Almaty
 
 ## Одна заявка от кнопки до базы
 
@@ -19,7 +19,7 @@
 
 ## Как читать слои Java
 
-Приложение запускает SmartShymkentApplication. Backend собран как модульный монолит. Контроллеры разных предметных областей работают в одном процессе Spring Boot. В пакете presentation ищи HTTP-метод, адрес, входной DTO и правило авторизации. В application ищи порядок действий, транзакцию и проверки конкретной записи. В domain находятся состояния объектов и бизнес-правила. В infrastructure ищи репозитории, SQL и адаптеры внешних сервисов. Некоторые небольшие модули обращаются к JdbcTemplate прямо из контроллера.
+Приложение запускает SmartAlmatyApplication. Backend собран как модульный монолит. Контроллеры разных предметных областей работают в одном процессе Spring Boot. В пакете presentation ищи HTTP-метод, адрес, входной DTO и правило авторизации. В application ищи порядок действий, транзакцию и проверки конкретной записи. В domain находятся состояния объектов и бизнес-правила. В infrastructure ищи репозитории, SQL и адаптеры внешних сервисов. Некоторые небольшие модули обращаются к JdbcTemplate прямо из контроллера.
 
 | Пакет | Ответственность и пример для чтения |
 |---|---|
@@ -58,288 +58,288 @@
 
 Ниже перечислены 229 Java-файлов реализации и 59 файлов TypeScript, CSS и JSON из frontend/src. После имени Java-файла указаны явно объявленные публичные методы, которые удалось выделить из исходника. Ссылки ведут к полной реализации, включая внутренние методы. Служебные package-info.java, зависимости, медиафайлы и результаты сборки в указатель не входят.
 
-### SmartShymkentApplication.java
+### SmartAlmatyApplication.java
 
-- [SmartShymkentApplication.java](../backend/src/main/java/kz/shymkent/smartcity/SmartShymkentApplication.java) — `main`
+- [SmartAlmatyApplication.java](../backend/src/main/java/kz/almaty/smartcity/SmartAlmatyApplication.java) — `main`
 
 ### admin
 
-- [AdminController.java](../backend/src/main/java/kz/shymkent/smartcity/admin/presentation/AdminController.java) — `from`, `users`, `status`, `audit`
+- [AdminController.java](../backend/src/main/java/kz/almaty/smartcity/admin/presentation/AdminController.java) — `from`, `users`, `status`, `audit`
 
 ### ai
 
-- [AskAssistantUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/ai/application/AskAssistantUseCase.java) — `ask`, `transcript`
-- [CategorizeComplaintUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/ai/application/CategorizeComplaintUseCase.java) — `suggest`
-- [CityAssistantPersona.java](../backend/src/main/java/kz/shymkent/smartcity/ai/application/CityAssistantPersona.java) — `instructions`
-- [ComplaintCategorySuggestion.java](../backend/src/main/java/kz/shymkent/smartcity/ai/application/ComplaintCategorySuggestion.java)
-- [ForecastComplaintVolumeUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/ai/application/ForecastComplaintVolumeUseCase.java) — `forecast`
-- [LocalAssistantReplies.java](../backend/src/main/java/kz/shymkent/smartcity/ai/application/LocalAssistantReplies.java)
-- [ConversationSession.java](../backend/src/main/java/kz/shymkent/smartcity/ai/domain/ConversationSession.java) — `getAccessTokenHash`, `setAccessTokenHash`, `escalate`, `getId`, `getCitizenId`, `getPseudonym`, `getLanguage`, `isEscalated`, `getCreatedAt`
-- [ForecastPoint.java](../backend/src/main/java/kz/shymkent/smartcity/ai/domain/ForecastPoint.java)
-- [KbArticle.java](../backend/src/main/java/kz/shymkent/smartcity/ai/domain/KbArticle.java) — `getId`, `getSlug`, `getStatus`, `isSensitive`, `getCreatedBy`, `getReviewedBy`, `getPublishedAt`, `getCreatedAt`, `getUpdatedAt`
-- [KbArticleStatus.java](../backend/src/main/java/kz/shymkent/smartcity/ai/domain/KbArticleStatus.java)
-- [KbArticleTranslation.java](../backend/src/main/java/kz/shymkent/smartcity/ai/domain/KbArticleTranslation.java) — `getArticleId`, `getLanguage`, `getTitle`, `getBody`
-- [KbArticleTranslationId.java](../backend/src/main/java/kz/shymkent/smartcity/ai/domain/KbArticleTranslationId.java) — `equals`, `hashCode`
-- [Urgency.java](../backend/src/main/java/kz/shymkent/smartcity/ai/domain/Urgency.java)
-- [ConversationMessageDao.java](../backend/src/main/java/kz/shymkent/smartcity/ai/infrastructure/ConversationMessageDao.java) — `insert`, `findBySession`
-- [ConversationSessionRepository.java](../backend/src/main/java/kz/shymkent/smartcity/ai/infrastructure/ConversationSessionRepository.java)
-- [KbArticleRepository.java](../backend/src/main/java/kz/shymkent/smartcity/ai/infrastructure/KbArticleRepository.java)
-- [KbArticleTranslationRepository.java](../backend/src/main/java/kz/shymkent/smartcity/ai/infrastructure/KbArticleTranslationRepository.java)
-- [LlmChatClient.java](../backend/src/main/java/kz/shymkent/smartcity/ai/infrastructure/LlmChatClient.java) — `isAvailable`, `complete`, `completeConversation`
-- [RuleBasedComplaintClassifier.java](../backend/src/main/java/kz/shymkent/smartcity/ai/infrastructure/RuleBasedComplaintClassifier.java) — `classify`
-- [AssistantController.java](../backend/src/main/java/kz/shymkent/smartcity/ai/presentation/AssistantController.java) — `chat`, `history`
-- [ForecastController.java](../backend/src/main/java/kz/shymkent/smartcity/ai/presentation/ForecastController.java) — `forecast`
-- [ChatRequest.java](../backend/src/main/java/kz/shymkent/smartcity/ai/presentation/dto/ChatRequest.java)
+- [AskAssistantUseCase.java](../backend/src/main/java/kz/almaty/smartcity/ai/application/AskAssistantUseCase.java) — `ask`, `transcript`
+- [CategorizeComplaintUseCase.java](../backend/src/main/java/kz/almaty/smartcity/ai/application/CategorizeComplaintUseCase.java) — `suggest`
+- [CityAssistantPersona.java](../backend/src/main/java/kz/almaty/smartcity/ai/application/CityAssistantPersona.java) — `instructions`
+- [ComplaintCategorySuggestion.java](../backend/src/main/java/kz/almaty/smartcity/ai/application/ComplaintCategorySuggestion.java)
+- [ForecastComplaintVolumeUseCase.java](../backend/src/main/java/kz/almaty/smartcity/ai/application/ForecastComplaintVolumeUseCase.java) — `forecast`
+- [LocalAssistantReplies.java](../backend/src/main/java/kz/almaty/smartcity/ai/application/LocalAssistantReplies.java)
+- [ConversationSession.java](../backend/src/main/java/kz/almaty/smartcity/ai/domain/ConversationSession.java) — `getAccessTokenHash`, `setAccessTokenHash`, `escalate`, `getId`, `getCitizenId`, `getPseudonym`, `getLanguage`, `isEscalated`, `getCreatedAt`
+- [ForecastPoint.java](../backend/src/main/java/kz/almaty/smartcity/ai/domain/ForecastPoint.java)
+- [KbArticle.java](../backend/src/main/java/kz/almaty/smartcity/ai/domain/KbArticle.java) — `getId`, `getSlug`, `getStatus`, `isSensitive`, `getCreatedBy`, `getReviewedBy`, `getPublishedAt`, `getCreatedAt`, `getUpdatedAt`
+- [KbArticleStatus.java](../backend/src/main/java/kz/almaty/smartcity/ai/domain/KbArticleStatus.java)
+- [KbArticleTranslation.java](../backend/src/main/java/kz/almaty/smartcity/ai/domain/KbArticleTranslation.java) — `getArticleId`, `getLanguage`, `getTitle`, `getBody`
+- [KbArticleTranslationId.java](../backend/src/main/java/kz/almaty/smartcity/ai/domain/KbArticleTranslationId.java) — `equals`, `hashCode`
+- [Urgency.java](../backend/src/main/java/kz/almaty/smartcity/ai/domain/Urgency.java)
+- [ConversationMessageDao.java](../backend/src/main/java/kz/almaty/smartcity/ai/infrastructure/ConversationMessageDao.java) — `insert`, `findBySession`
+- [ConversationSessionRepository.java](../backend/src/main/java/kz/almaty/smartcity/ai/infrastructure/ConversationSessionRepository.java)
+- [KbArticleRepository.java](../backend/src/main/java/kz/almaty/smartcity/ai/infrastructure/KbArticleRepository.java)
+- [KbArticleTranslationRepository.java](../backend/src/main/java/kz/almaty/smartcity/ai/infrastructure/KbArticleTranslationRepository.java)
+- [LlmChatClient.java](../backend/src/main/java/kz/almaty/smartcity/ai/infrastructure/LlmChatClient.java) — `isAvailable`, `complete`, `completeConversation`
+- [RuleBasedComplaintClassifier.java](../backend/src/main/java/kz/almaty/smartcity/ai/infrastructure/RuleBasedComplaintClassifier.java) — `classify`
+- [AssistantController.java](../backend/src/main/java/kz/almaty/smartcity/ai/presentation/AssistantController.java) — `chat`, `history`
+- [ForecastController.java](../backend/src/main/java/kz/almaty/smartcity/ai/presentation/ForecastController.java) — `forecast`
+- [ChatRequest.java](../backend/src/main/java/kz/almaty/smartcity/ai/presentation/dto/ChatRequest.java)
 
 ### appointment
 
-- [BookAppointmentUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/application/BookAppointmentUseCase.java) — `book`
-- [CancelAppointmentUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/application/CancelAppointmentUseCase.java) — `cancel`
-- [GenerateTimeSlotsUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/application/GenerateTimeSlotsUseCase.java) — `generate`
-- [ListAvailableSlotsUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/application/ListAvailableSlotsUseCase.java) — `availableForService`
-- [ManageAppointmentUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/application/ManageAppointmentUseCase.java) — `checkIn`, `complete`, `markNoShow`
-- [SlotSummary.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/application/SlotSummary.java) — `from`
-- [Appointment.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/domain/Appointment.java) — `cancel`, `checkIn`, `complete`, `markNoShow`, `getId`, `getCitizenId`, `getTimeSlotId`, `getReferenceCode`, `getStatus`, `getBookedAt`, `getCancelledAt`, `getCheckedInAt`
-- [AppointmentStatus.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/domain/AppointmentStatus.java)
-- [TimeSlot.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/domain/TimeSlot.java) — `hasCapacity`, `getId`, `getServiceId`, `getStaffId`, `getStartsAt`, `getEndsAt`, `getCapacity`, `getBookedCount`, `getCreatedAt`
-- [AppointmentRepository.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/infrastructure/AppointmentRepository.java)
-- [QrCodeGenerator.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/infrastructure/QrCodeGenerator.java) — `generatePng`
-- [TimeSlotRepository.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/infrastructure/TimeSlotRepository.java)
-- [AppointmentController.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/presentation/AppointmentController.java) — `slots`, `generateSlots`, `book`, `mine`, `forSlot`, `cancel`, `checkIn`, `complete`, `noShow`
-- [AppointmentResponse.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/presentation/dto/AppointmentResponse.java) — `from`
-- [BookAppointmentRequest.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/presentation/dto/BookAppointmentRequest.java)
-- [GenerateSlotsRequest.java](../backend/src/main/java/kz/shymkent/smartcity/appointment/presentation/dto/GenerateSlotsRequest.java)
+- [BookAppointmentUseCase.java](../backend/src/main/java/kz/almaty/smartcity/appointment/application/BookAppointmentUseCase.java) — `book`
+- [CancelAppointmentUseCase.java](../backend/src/main/java/kz/almaty/smartcity/appointment/application/CancelAppointmentUseCase.java) — `cancel`
+- [GenerateTimeSlotsUseCase.java](../backend/src/main/java/kz/almaty/smartcity/appointment/application/GenerateTimeSlotsUseCase.java) — `generate`
+- [ListAvailableSlotsUseCase.java](../backend/src/main/java/kz/almaty/smartcity/appointment/application/ListAvailableSlotsUseCase.java) — `availableForService`
+- [ManageAppointmentUseCase.java](../backend/src/main/java/kz/almaty/smartcity/appointment/application/ManageAppointmentUseCase.java) — `checkIn`, `complete`, `markNoShow`
+- [SlotSummary.java](../backend/src/main/java/kz/almaty/smartcity/appointment/application/SlotSummary.java) — `from`
+- [Appointment.java](../backend/src/main/java/kz/almaty/smartcity/appointment/domain/Appointment.java) — `cancel`, `checkIn`, `complete`, `markNoShow`, `getId`, `getCitizenId`, `getTimeSlotId`, `getReferenceCode`, `getStatus`, `getBookedAt`, `getCancelledAt`, `getCheckedInAt`
+- [AppointmentStatus.java](../backend/src/main/java/kz/almaty/smartcity/appointment/domain/AppointmentStatus.java)
+- [TimeSlot.java](../backend/src/main/java/kz/almaty/smartcity/appointment/domain/TimeSlot.java) — `hasCapacity`, `getId`, `getServiceId`, `getStaffId`, `getStartsAt`, `getEndsAt`, `getCapacity`, `getBookedCount`, `getCreatedAt`
+- [AppointmentRepository.java](../backend/src/main/java/kz/almaty/smartcity/appointment/infrastructure/AppointmentRepository.java)
+- [QrCodeGenerator.java](../backend/src/main/java/kz/almaty/smartcity/appointment/infrastructure/QrCodeGenerator.java) — `generatePng`
+- [TimeSlotRepository.java](../backend/src/main/java/kz/almaty/smartcity/appointment/infrastructure/TimeSlotRepository.java)
+- [AppointmentController.java](../backend/src/main/java/kz/almaty/smartcity/appointment/presentation/AppointmentController.java) — `slots`, `generateSlots`, `book`, `mine`, `forSlot`, `cancel`, `checkIn`, `complete`, `noShow`
+- [AppointmentResponse.java](../backend/src/main/java/kz/almaty/smartcity/appointment/presentation/dto/AppointmentResponse.java) — `from`
+- [BookAppointmentRequest.java](../backend/src/main/java/kz/almaty/smartcity/appointment/presentation/dto/BookAppointmentRequest.java)
+- [GenerateSlotsRequest.java](../backend/src/main/java/kz/almaty/smartcity/appointment/presentation/dto/GenerateSlotsRequest.java)
 
 ### audit
 
-- [AuditLogListener.java](../backend/src/main/java/kz/shymkent/smartcity/audit/infrastructure/AuditLogListener.java) — `onEvent`
+- [AuditLogListener.java](../backend/src/main/java/kz/almaty/smartcity/audit/infrastructure/AuditLogListener.java) — `onEvent`
 
 ### auth
 
-- [ConfirmPasswordResetUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/ConfirmPasswordResetUseCase.java) — `confirm`
-- [EnrollMfaUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/EnrollMfaUseCase.java) — `enroll`
-- [IssueTokensForUserUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/IssueTokensForUserUseCase.java) — `issue`
-- [LoginUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/LoginUseCase.java) — `login`
-- [LogoutUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/LogoutUseCase.java) — `logout`, `revokeSession`
-- [RefreshTokenReplayDefense.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/RefreshTokenReplayDefense.java) — `revokeAll`
-- [RefreshTokenUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/RefreshTokenUseCase.java) — `refresh`
-- [RegisterCitizenUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/RegisterCitizenUseCase.java) — `register`
-- [RequestPasswordResetUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/RequestPasswordResetUseCase.java) — `requestReset`
-- [VerifyCitizenEmailUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/VerifyCitizenEmailUseCase.java) — `verify`
-- [VerifyMfaUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/auth/application/VerifyMfaUseCase.java) — `verify`
-- [AuthTokens.java](../backend/src/main/java/kz/shymkent/smartcity/auth/domain/AuthTokens.java)
-- [LoginResult.java](../backend/src/main/java/kz/shymkent/smartcity/auth/domain/LoginResult.java) — `mfaRequired`, `mfaSetupRequired`, `success`
-- [PasswordPolicy.java](../backend/src/main/java/kz/shymkent/smartcity/auth/domain/PasswordPolicy.java) — `validate`
-- [AuthAuditEvent.java](../backend/src/main/java/kz/shymkent/smartcity/auth/domain/event/AuthAuditEvent.java) — `loginSucceeded`, `loginFailed`, `accountLocked`, `mfaEnrolled`, `passwordResetRequested`, `passwordResetCompleted`, `loggedOut`, `registered`
-- [EmailVerificationToken.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/EmailVerificationToken.java) — `isValid`, `markUsed`, `getUserId`
-- [EmailVerificationTokenRepository.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/EmailVerificationTokenRepository.java)
-- [JwtAuthenticationFilter.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/JwtAuthenticationFilter.java)
-- [JwtTokenProvider.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/JwtTokenProvider.java) — `generateAccessToken`, `parseAndValidate`, `parsePrincipal`
-- [LoginRateLimitFilter.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/LoginRateLimitFilter.java)
-- [MfaEnforcementFilter.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/MfaEnforcementFilter.java)
-- [MfaLegacySecretMigration.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/MfaLegacySecretMigration.java)
-- [MfaSecretProtector.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/MfaSecretProtector.java) — `encrypt`, `decrypt`
-- [PasswordEncoderConfig.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/PasswordEncoderConfig.java) — `passwordEncoder`
-- [PasswordResetToken.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/PasswordResetToken.java) — `isValid`, `markUsed`, `getId`, `getUserId`, `getTokenHash`, `getExpiresAt`, `getUsedAt`
-- [PasswordResetTokenRepository.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/PasswordResetTokenRepository.java)
-- [RefreshTokenGenerator.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/RefreshTokenGenerator.java) — `generateRaw`, `hash`
-- [RequestBudget.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/RequestBudget.java) — `consume`, `expire`
-- [RsaKeyProvider.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/RsaKeyProvider.java) — `getPrivateKey`, `getPublicKey`
-- [SecurityConfig.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/SecurityConfig.java) — `rateLimitRegistration`, `jwtRegistration`, `mfaRegistration`, `filterChain`
-- [SessionRepository.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/SessionRepository.java)
-- [TotpService.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/TotpService.java) — `generateSecret`, `generateQrCodePng`, `verifyCode`
-- [UserSession.java](../backend/src/main/java/kz/shymkent/smartcity/auth/infrastructure/UserSession.java) — `isMfaVerified`, `isActive`, `revoke`, `getId`, `getUserId`, `getRefreshTokenHash`, `getIssuedAt`, `getExpiresAt`, `getRevokedAt`, `getIpAddress`, `getUserAgent`
-- [AuthController.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/AuthController.java) — `login`, `register`, `verifyEmail`, `refresh`, `logout`, `enrollMfa`, `verifyMfa`, `requestPasswordReset`, `confirmPasswordReset`, `listSessions`, `revokeSession`
-- [AccessTokenResponse.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/AccessTokenResponse.java)
-- [LoginRequest.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/LoginRequest.java)
-- [LoginResponse.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/LoginResponse.java)
-- [MfaEnrollResponse.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/MfaEnrollResponse.java)
-- [MfaVerifyRequest.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/MfaVerifyRequest.java)
-- [PasswordResetConfirmDto.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/PasswordResetConfirmDto.java)
-- [PasswordResetRequestDto.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/PasswordResetRequestDto.java)
-- [RegisterRequest.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/RegisterRequest.java)
-- [RegisterResponse.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/RegisterResponse.java)
-- [SessionResponse.java](../backend/src/main/java/kz/shymkent/smartcity/auth/presentation/dto/SessionResponse.java)
+- [ConfirmPasswordResetUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/ConfirmPasswordResetUseCase.java) — `confirm`
+- [EnrollMfaUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/EnrollMfaUseCase.java) — `enroll`
+- [IssueTokensForUserUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/IssueTokensForUserUseCase.java) — `issue`
+- [LoginUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/LoginUseCase.java) — `login`
+- [LogoutUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/LogoutUseCase.java) — `logout`, `revokeSession`
+- [RefreshTokenReplayDefense.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/RefreshTokenReplayDefense.java) — `revokeAll`
+- [RefreshTokenUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/RefreshTokenUseCase.java) — `refresh`
+- [RegisterCitizenUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/RegisterCitizenUseCase.java) — `register`
+- [RequestPasswordResetUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/RequestPasswordResetUseCase.java) — `requestReset`
+- [VerifyCitizenEmailUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/VerifyCitizenEmailUseCase.java) — `verify`
+- [VerifyMfaUseCase.java](../backend/src/main/java/kz/almaty/smartcity/auth/application/VerifyMfaUseCase.java) — `verify`
+- [AuthTokens.java](../backend/src/main/java/kz/almaty/smartcity/auth/domain/AuthTokens.java)
+- [LoginResult.java](../backend/src/main/java/kz/almaty/smartcity/auth/domain/LoginResult.java) — `mfaRequired`, `mfaSetupRequired`, `success`
+- [PasswordPolicy.java](../backend/src/main/java/kz/almaty/smartcity/auth/domain/PasswordPolicy.java) — `validate`
+- [AuthAuditEvent.java](../backend/src/main/java/kz/almaty/smartcity/auth/domain/event/AuthAuditEvent.java) — `loginSucceeded`, `loginFailed`, `accountLocked`, `mfaEnrolled`, `passwordResetRequested`, `passwordResetCompleted`, `loggedOut`, `registered`
+- [EmailVerificationToken.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/EmailVerificationToken.java) — `isValid`, `markUsed`, `getUserId`
+- [EmailVerificationTokenRepository.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/EmailVerificationTokenRepository.java)
+- [JwtAuthenticationFilter.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/JwtAuthenticationFilter.java)
+- [JwtTokenProvider.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/JwtTokenProvider.java) — `generateAccessToken`, `parseAndValidate`, `parsePrincipal`
+- [LoginRateLimitFilter.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/LoginRateLimitFilter.java)
+- [MfaEnforcementFilter.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/MfaEnforcementFilter.java)
+- [MfaLegacySecretMigration.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/MfaLegacySecretMigration.java)
+- [MfaSecretProtector.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/MfaSecretProtector.java) — `encrypt`, `decrypt`
+- [PasswordEncoderConfig.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/PasswordEncoderConfig.java) — `passwordEncoder`
+- [PasswordResetToken.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/PasswordResetToken.java) — `isValid`, `markUsed`, `getId`, `getUserId`, `getTokenHash`, `getExpiresAt`, `getUsedAt`
+- [PasswordResetTokenRepository.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/PasswordResetTokenRepository.java)
+- [RefreshTokenGenerator.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/RefreshTokenGenerator.java) — `generateRaw`, `hash`
+- [RequestBudget.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/RequestBudget.java) — `consume`, `expire`
+- [RsaKeyProvider.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/RsaKeyProvider.java) — `getPrivateKey`, `getPublicKey`
+- [SecurityConfig.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/SecurityConfig.java) — `rateLimitRegistration`, `jwtRegistration`, `mfaRegistration`, `filterChain`
+- [SessionRepository.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/SessionRepository.java)
+- [TotpService.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/TotpService.java) — `generateSecret`, `generateQrCodePng`, `verifyCode`
+- [UserSession.java](../backend/src/main/java/kz/almaty/smartcity/auth/infrastructure/UserSession.java) — `isMfaVerified`, `isActive`, `revoke`, `getId`, `getUserId`, `getRefreshTokenHash`, `getIssuedAt`, `getExpiresAt`, `getRevokedAt`, `getIpAddress`, `getUserAgent`
+- [AuthController.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/AuthController.java) — `login`, `register`, `verifyEmail`, `refresh`, `logout`, `enrollMfa`, `verifyMfa`, `requestPasswordReset`, `confirmPasswordReset`, `listSessions`, `revokeSession`
+- [AccessTokenResponse.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/AccessTokenResponse.java)
+- [LoginRequest.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/LoginRequest.java)
+- [LoginResponse.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/LoginResponse.java)
+- [MfaEnrollResponse.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/MfaEnrollResponse.java)
+- [MfaVerifyRequest.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/MfaVerifyRequest.java)
+- [PasswordResetConfirmDto.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/PasswordResetConfirmDto.java)
+- [PasswordResetRequestDto.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/PasswordResetRequestDto.java)
+- [RegisterRequest.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/RegisterRequest.java)
+- [RegisterResponse.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/RegisterResponse.java)
+- [SessionResponse.java](../backend/src/main/java/kz/almaty/smartcity/auth/presentation/dto/SessionResponse.java)
 
 ### complaint
 
-- [ComplaintDetail.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/ComplaintDetail.java)
-- [ComplaintMapPoint.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/ComplaintMapPoint.java)
-- [ComplaintSummary.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/ComplaintSummary.java) — `from`
-- [ComplaintVolumeStats.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/ComplaintVolumeStats.java)
-- [GetComplaintDetailUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/GetComplaintDetailUseCase.java) — `byId`, `byReferenceNumber`, `byAnonymousTrackingToken`, `loadEntity`
-- [GetComplaintVolumeStatsUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/GetComplaintVolumeStatsUseCase.java) — `get`
-- [GetComplaintsForMapUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/GetComplaintsForMapUseCase.java) — `districtCounts`, `staffPoints`
-- [ListComplaintsUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/ListComplaintsUseCase.java) — `mine`, `queue`
-- [RateComplaintUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/RateComplaintUseCase.java) — `rate`
-- [SubmitComplaintUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/SubmitComplaintUseCase.java) — `submit`
-- [UpdateComplaintStatusUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/UpdateComplaintStatusUseCase.java) — `updateStatus`, `reassignDepartment`
-- [UploadAttachmentUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/application/UploadAttachmentUseCase.java) — `upload`, `afterCompletion`
-- [Attachment.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/domain/Attachment.java) — `getId`, `getComplaintId`, `getFileName`, `getContentType`, `getSizeBytes`, `getStorageKey`, `getMalwareScanStatus`, `getUploadedBy`, `getCreatedAt`
-- [Complaint.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/domain/Complaint.java) — `changeStatus`, `resolve`, `reject`, `reassignDepartment`, `rate`, `markDuplicateOf`, `getId`, `getReferenceNumber`, `getCitizenId`, `getAnonymousTrackingToken`, `getCategoryId`, `getDepartmentId`, `getDistrictId`, `getTitle`, `getDescription`, `getStatus`, `getGeolocation`, `getAddressText`, `getDuplicateOfId`, `getRating`, `getRatingComment`, `getResolutionNote`, `getSlaDueAt`, `setSlaDueAt`, `getCreatedAt`, `getUpdatedAt`
-- [ComplaintStatus.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/domain/ComplaintStatus.java) — `isTerminal`
-- [MalwareScanStatus.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/domain/MalwareScanStatus.java)
-- [StatusHistoryEntry.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/domain/StatusHistoryEntry.java) — `getId`, `getComplaintId`, `getFromStatus`, `getToStatus`, `getNote`, `getChangedBy`, `getChangedAt`
-- [ComplaintCreatedEvent.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/domain/event/ComplaintCreatedEvent.java) — `complaintId`, `referenceNumber`, `title`, `description`, `citizenId`, `categoryId`, `departmentId`, `districtId`
-- [ComplaintStatusChangedEvent.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/domain/event/ComplaintStatusChangedEvent.java) — `complaintId`, `referenceNumber`, `citizenId`, `fromStatus`, `toStatus`
-- [AttachmentRepository.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/infrastructure/AttachmentRepository.java)
-- [ComplaintRepository.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/infrastructure/ComplaintRepository.java)
-- [StatusHistoryRepository.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/infrastructure/StatusHistoryRepository.java)
-- [ComplaintController.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/presentation/ComplaintController.java) — `submit`, `track`, `trackAnonymous`, `mine`, `queue`, `get`, `updateStatus`, `reassign`, `rate`, `uploadAttachment`, `downloadAttachment`
-- [RatingRequest.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/presentation/dto/RatingRequest.java)
-- [ReassignDepartmentRequest.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/presentation/dto/ReassignDepartmentRequest.java)
-- [SubmitComplaintRequest.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/presentation/dto/SubmitComplaintRequest.java)
-- [SubmitComplaintResponse.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/presentation/dto/SubmitComplaintResponse.java) — `from`
-- [UpdateStatusRequest.java](../backend/src/main/java/kz/shymkent/smartcity/complaint/presentation/dto/UpdateStatusRequest.java)
+- [ComplaintDetail.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/ComplaintDetail.java)
+- [ComplaintMapPoint.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/ComplaintMapPoint.java)
+- [ComplaintSummary.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/ComplaintSummary.java) — `from`
+- [ComplaintVolumeStats.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/ComplaintVolumeStats.java)
+- [GetComplaintDetailUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/GetComplaintDetailUseCase.java) — `byId`, `byReferenceNumber`, `byAnonymousTrackingToken`, `loadEntity`
+- [GetComplaintVolumeStatsUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/GetComplaintVolumeStatsUseCase.java) — `get`
+- [GetComplaintsForMapUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/GetComplaintsForMapUseCase.java) — `districtCounts`, `staffPoints`
+- [ListComplaintsUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/ListComplaintsUseCase.java) — `mine`, `queue`
+- [RateComplaintUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/RateComplaintUseCase.java) — `rate`
+- [SubmitComplaintUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/SubmitComplaintUseCase.java) — `submit`
+- [UpdateComplaintStatusUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/UpdateComplaintStatusUseCase.java) — `updateStatus`, `reassignDepartment`
+- [UploadAttachmentUseCase.java](../backend/src/main/java/kz/almaty/smartcity/complaint/application/UploadAttachmentUseCase.java) — `upload`, `afterCompletion`
+- [Attachment.java](../backend/src/main/java/kz/almaty/smartcity/complaint/domain/Attachment.java) — `getId`, `getComplaintId`, `getFileName`, `getContentType`, `getSizeBytes`, `getStorageKey`, `getMalwareScanStatus`, `getUploadedBy`, `getCreatedAt`
+- [Complaint.java](../backend/src/main/java/kz/almaty/smartcity/complaint/domain/Complaint.java) — `changeStatus`, `resolve`, `reject`, `reassignDepartment`, `rate`, `markDuplicateOf`, `getId`, `getReferenceNumber`, `getCitizenId`, `getAnonymousTrackingToken`, `getCategoryId`, `getDepartmentId`, `getDistrictId`, `getTitle`, `getDescription`, `getStatus`, `getGeolocation`, `getAddressText`, `getDuplicateOfId`, `getRating`, `getRatingComment`, `getResolutionNote`, `getSlaDueAt`, `setSlaDueAt`, `getCreatedAt`, `getUpdatedAt`
+- [ComplaintStatus.java](../backend/src/main/java/kz/almaty/smartcity/complaint/domain/ComplaintStatus.java) — `isTerminal`
+- [MalwareScanStatus.java](../backend/src/main/java/kz/almaty/smartcity/complaint/domain/MalwareScanStatus.java)
+- [StatusHistoryEntry.java](../backend/src/main/java/kz/almaty/smartcity/complaint/domain/StatusHistoryEntry.java) — `getId`, `getComplaintId`, `getFromStatus`, `getToStatus`, `getNote`, `getChangedBy`, `getChangedAt`
+- [ComplaintCreatedEvent.java](../backend/src/main/java/kz/almaty/smartcity/complaint/domain/event/ComplaintCreatedEvent.java) — `complaintId`, `referenceNumber`, `title`, `description`, `citizenId`, `categoryId`, `departmentId`, `districtId`
+- [ComplaintStatusChangedEvent.java](../backend/src/main/java/kz/almaty/smartcity/complaint/domain/event/ComplaintStatusChangedEvent.java) — `complaintId`, `referenceNumber`, `citizenId`, `fromStatus`, `toStatus`
+- [AttachmentRepository.java](../backend/src/main/java/kz/almaty/smartcity/complaint/infrastructure/AttachmentRepository.java)
+- [ComplaintRepository.java](../backend/src/main/java/kz/almaty/smartcity/complaint/infrastructure/ComplaintRepository.java)
+- [StatusHistoryRepository.java](../backend/src/main/java/kz/almaty/smartcity/complaint/infrastructure/StatusHistoryRepository.java)
+- [ComplaintController.java](../backend/src/main/java/kz/almaty/smartcity/complaint/presentation/ComplaintController.java) — `submit`, `track`, `trackAnonymous`, `mine`, `queue`, `get`, `updateStatus`, `reassign`, `rate`, `uploadAttachment`, `downloadAttachment`
+- [RatingRequest.java](../backend/src/main/java/kz/almaty/smartcity/complaint/presentation/dto/RatingRequest.java)
+- [ReassignDepartmentRequest.java](../backend/src/main/java/kz/almaty/smartcity/complaint/presentation/dto/ReassignDepartmentRequest.java)
+- [SubmitComplaintRequest.java](../backend/src/main/java/kz/almaty/smartcity/complaint/presentation/dto/SubmitComplaintRequest.java)
+- [SubmitComplaintResponse.java](../backend/src/main/java/kz/almaty/smartcity/complaint/presentation/dto/SubmitComplaintResponse.java) — `from`
+- [UpdateStatusRequest.java](../backend/src/main/java/kz/almaty/smartcity/complaint/presentation/dto/UpdateStatusRequest.java)
 
 ### dashboard
 
-- [DashboardSummary.java](../backend/src/main/java/kz/shymkent/smartcity/dashboard/application/DashboardSummary.java)
-- [GetDashboardSummaryUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/dashboard/application/GetDashboardSummaryUseCase.java) — `get`
-- [DashboardController.java](../backend/src/main/java/kz/shymkent/smartcity/dashboard/presentation/DashboardController.java) — `summary`
+- [DashboardSummary.java](../backend/src/main/java/kz/almaty/smartcity/dashboard/application/DashboardSummary.java)
+- [GetDashboardSummaryUseCase.java](../backend/src/main/java/kz/almaty/smartcity/dashboard/application/GetDashboardSummaryUseCase.java) — `get`
+- [DashboardController.java](../backend/src/main/java/kz/almaty/smartcity/dashboard/presentation/DashboardController.java) — `summary`
 
 ### devdata
 
-- [DevComplaintHistorySeeder.java](../backend/src/main/java/kz/shymkent/smartcity/devdata/DevComplaintHistorySeeder.java) — `run`
-- [DevStaffAccountSeeder.java](../backend/src/main/java/kz/shymkent/smartcity/devdata/DevStaffAccountSeeder.java) — `run`
+- [DevComplaintHistorySeeder.java](../backend/src/main/java/kz/almaty/smartcity/devdata/DevComplaintHistorySeeder.java) — `run`
+- [DevStaffAccountSeeder.java](../backend/src/main/java/kz/almaty/smartcity/devdata/DevStaffAccountSeeder.java) — `run`
 
 ### filestorage
 
-- [FileStorageService.java](../backend/src/main/java/kz/shymkent/smartcity/filestorage/application/FileStorageService.java)
-- [LocalFileStorageService.java](../backend/src/main/java/kz/shymkent/smartcity/filestorage/infrastructure/LocalFileStorageService.java) — `store`, `retrieve`, `delete`
-- [SecureUploadValidator.java](../backend/src/main/java/kz/shymkent/smartcity/filestorage/infrastructure/SecureUploadValidator.java) — `check`
+- [FileStorageService.java](../backend/src/main/java/kz/almaty/smartcity/filestorage/application/FileStorageService.java)
+- [LocalFileStorageService.java](../backend/src/main/java/kz/almaty/smartcity/filestorage/infrastructure/LocalFileStorageService.java) — `store`, `retrieve`, `delete`
+- [SecureUploadValidator.java](../backend/src/main/java/kz/almaty/smartcity/filestorage/infrastructure/SecureUploadValidator.java) — `check`
 
 ### fleet
 
-- [DeviceCredentialService.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/application/DeviceCredentialService.java) — `provision`, `authorize`
-- [GetFleetSnapshotUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/application/GetFleetSnapshotUseCase.java) — `all`
-- [RecordVehiclePositionUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/application/RecordVehiclePositionUseCase.java) — `record`
-- [VehicleSnapshot.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/application/VehicleSnapshot.java)
-- [Vehicle.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/domain/Vehicle.java) — `getId`, `getPlateNumber`, `getVehicleType`, `getDepartmentId`, `getStatus`, `getLastPosition`, `getLastSpeedKmh`, `getLastHeadingDegrees`, `getLastRecordedAt`, `getCreatedAt`, `getUpdatedAt`
-- [VehiclePosition.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/domain/VehiclePosition.java) — `getId`, `getVehicleId`, `getPosition`, `getSpeedKmh`, `getHeadingDegrees`, `getRecordedAt`
-- [VehicleStatus.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/domain/VehicleStatus.java)
-- [VehicleType.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/domain/VehicleType.java)
-- [DemoTelemetrySimulator.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/infrastructure/DemoTelemetrySimulator.java) — `tick`
-- [VehicleCredential.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/infrastructure/VehicleCredential.java) — `getTokenHash`, `rotate`
-- [VehicleCredentialRepository.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/infrastructure/VehicleCredentialRepository.java)
-- [VehiclePositionRepository.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/infrastructure/VehiclePositionRepository.java)
-- [VehicleRepository.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/infrastructure/VehicleRepository.java)
-- [FleetController.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/presentation/FleetController.java) — `vehicles`, `recordPosition`, `provisionDevice`, `history`
-- [RecordPositionRequest.java](../backend/src/main/java/kz/shymkent/smartcity/fleet/presentation/dto/RecordPositionRequest.java)
+- [DeviceCredentialService.java](../backend/src/main/java/kz/almaty/smartcity/fleet/application/DeviceCredentialService.java) — `provision`, `authorize`
+- [GetFleetSnapshotUseCase.java](../backend/src/main/java/kz/almaty/smartcity/fleet/application/GetFleetSnapshotUseCase.java) — `all`
+- [RecordVehiclePositionUseCase.java](../backend/src/main/java/kz/almaty/smartcity/fleet/application/RecordVehiclePositionUseCase.java) — `record`
+- [VehicleSnapshot.java](../backend/src/main/java/kz/almaty/smartcity/fleet/application/VehicleSnapshot.java)
+- [Vehicle.java](../backend/src/main/java/kz/almaty/smartcity/fleet/domain/Vehicle.java) — `getId`, `getPlateNumber`, `getVehicleType`, `getDepartmentId`, `getStatus`, `getLastPosition`, `getLastSpeedKmh`, `getLastHeadingDegrees`, `getLastRecordedAt`, `getCreatedAt`, `getUpdatedAt`
+- [VehiclePosition.java](../backend/src/main/java/kz/almaty/smartcity/fleet/domain/VehiclePosition.java) — `getId`, `getVehicleId`, `getPosition`, `getSpeedKmh`, `getHeadingDegrees`, `getRecordedAt`
+- [VehicleStatus.java](../backend/src/main/java/kz/almaty/smartcity/fleet/domain/VehicleStatus.java)
+- [VehicleType.java](../backend/src/main/java/kz/almaty/smartcity/fleet/domain/VehicleType.java)
+- [DemoTelemetrySimulator.java](../backend/src/main/java/kz/almaty/smartcity/fleet/infrastructure/DemoTelemetrySimulator.java) — `tick`
+- [VehicleCredential.java](../backend/src/main/java/kz/almaty/smartcity/fleet/infrastructure/VehicleCredential.java) — `getTokenHash`, `rotate`
+- [VehicleCredentialRepository.java](../backend/src/main/java/kz/almaty/smartcity/fleet/infrastructure/VehicleCredentialRepository.java)
+- [VehiclePositionRepository.java](../backend/src/main/java/kz/almaty/smartcity/fleet/infrastructure/VehiclePositionRepository.java)
+- [VehicleRepository.java](../backend/src/main/java/kz/almaty/smartcity/fleet/infrastructure/VehicleRepository.java)
+- [FleetController.java](../backend/src/main/java/kz/almaty/smartcity/fleet/presentation/FleetController.java) — `vehicles`, `recordPosition`, `provisionDevice`, `history`
+- [RecordPositionRequest.java](../backend/src/main/java/kz/almaty/smartcity/fleet/presentation/dto/RecordPositionRequest.java)
 
 ### gis
 
-- [GetPublicMapDataUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/gis/application/GetPublicMapDataUseCase.java) — `getMapData`, `getStaffMapData`
-- [GisController.java](../backend/src/main/java/kz/shymkent/smartcity/gis/presentation/GisController.java) — `internal`, `map`
+- [GetPublicMapDataUseCase.java](../backend/src/main/java/kz/almaty/smartcity/gis/application/GetPublicMapDataUseCase.java) — `getMapData`, `getStaffMapData`
+- [GisController.java](../backend/src/main/java/kz/almaty/smartcity/gis/presentation/GisController.java) — `internal`, `map`
 
 ### notification
 
-- [SendEmailVerificationMail.java](../backend/src/main/java/kz/shymkent/smartcity/notification/application/SendEmailVerificationMail.java)
-- [SendPasswordResetMail.java](../backend/src/main/java/kz/shymkent/smartcity/notification/application/SendPasswordResetMail.java)
-- [OutboxDelivery.java](../backend/src/main/java/kz/shymkent/smartcity/notification/infrastructure/OutboxDelivery.java) — `deliver`
-- [SlaMailDelivery.java](../backend/src/main/java/kz/shymkent/smartcity/notification/infrastructure/SlaMailDelivery.java) — `deliverNext`
-- [SmtpNotificationListener.java](../backend/src/main/java/kz/shymkent/smartcity/notification/infrastructure/SmtpNotificationListener.java) — `onReset`, `onVerifyEmail`, `onStatus`
+- [SendEmailVerificationMail.java](../backend/src/main/java/kz/almaty/smartcity/notification/application/SendEmailVerificationMail.java)
+- [SendPasswordResetMail.java](../backend/src/main/java/kz/almaty/smartcity/notification/application/SendPasswordResetMail.java)
+- [OutboxDelivery.java](../backend/src/main/java/kz/almaty/smartcity/notification/infrastructure/OutboxDelivery.java) — `deliver`
+- [SlaMailDelivery.java](../backend/src/main/java/kz/almaty/smartcity/notification/infrastructure/SlaMailDelivery.java) — `deliverNext`
+- [SmtpNotificationListener.java](../backend/src/main/java/kz/almaty/smartcity/notification/infrastructure/SmtpNotificationListener.java) — `onReset`, `onVerifyEmail`, `onStatus`
 
 ### opendata
 
-- [DatasetSummary.java](../backend/src/main/java/kz/shymkent/smartcity/opendata/application/DatasetSummary.java) — `from`
-- [GetDatasetContentUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/opendata/application/GetDatasetContentUseCase.java) — `content`
-- [GetOpenDataCatalogUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/opendata/application/GetOpenDataCatalogUseCase.java) — `list`
-- [Dataset.java](../backend/src/main/java/kz/shymkent/smartcity/opendata/domain/Dataset.java) — `getId`, `getSlug`, `getTitle`, `getDescription`, `getCategory`, `getUpdateFrequency`, `getCreatedAt`
-- [DatasetRepository.java](../backend/src/main/java/kz/shymkent/smartcity/opendata/infrastructure/DatasetRepository.java)
-- [OpenDataController.java](../backend/src/main/java/kz/shymkent/smartcity/opendata/presentation/OpenDataController.java) — `datasets`, `dataset`
+- [DatasetSummary.java](../backend/src/main/java/kz/almaty/smartcity/opendata/application/DatasetSummary.java) — `from`
+- [GetDatasetContentUseCase.java](../backend/src/main/java/kz/almaty/smartcity/opendata/application/GetDatasetContentUseCase.java) — `content`
+- [GetOpenDataCatalogUseCase.java](../backend/src/main/java/kz/almaty/smartcity/opendata/application/GetOpenDataCatalogUseCase.java) — `list`
+- [Dataset.java](../backend/src/main/java/kz/almaty/smartcity/opendata/domain/Dataset.java) — `getId`, `getSlug`, `getTitle`, `getDescription`, `getCategory`, `getUpdateFrequency`, `getCreatedAt`
+- [DatasetRepository.java](../backend/src/main/java/kz/almaty/smartcity/opendata/infrastructure/DatasetRepository.java)
+- [OpenDataController.java](../backend/src/main/java/kz/almaty/smartcity/opendata/presentation/OpenDataController.java) — `datasets`, `dataset`
 
 ### referencedata
 
-- [Category.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/domain/Category.java) — `getId`, `getCode`, `getDefaultDepartmentId`, `isRequiresGeolocation`, `isArchived`, `getCreatedAt`, `getUpdatedAt`
-- [Department.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/domain/Department.java) — `getId`, `getCode`, `getName`, `getDescription`, `isArchived`, `getCreatedAt`, `getUpdatedAt`
-- [District.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/domain/District.java) — `getId`, `getCode`, `getName`, `getBoundary`, `getCreatedAt`, `getUpdatedAt`
-- [MunicipalService.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/domain/MunicipalService.java) — `getId`, `getDepartmentId`, `getCode`, `getName`, `getDurationMinutes`, `isArchived`, `getCreatedAt`, `getUpdatedAt`
-- [CategoryRepository.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/infrastructure/CategoryRepository.java)
-- [DepartmentRepository.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/infrastructure/DepartmentRepository.java)
-- [DistrictRepository.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/infrastructure/DistrictRepository.java)
-- [MunicipalServiceRepository.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/infrastructure/MunicipalServiceRepository.java)
-- [ReferenceDataController.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/presentation/ReferenceDataController.java) — `departments`, `categories`, `districts`, `services`
-- [CategoryResponse.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/presentation/dto/CategoryResponse.java) — `from`
-- [DepartmentResponse.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/presentation/dto/DepartmentResponse.java) — `from`
-- [DistrictResponse.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/presentation/dto/DistrictResponse.java) — `from`
-- [ServiceResponse.java](../backend/src/main/java/kz/shymkent/smartcity/referencedata/presentation/dto/ServiceResponse.java) — `from`
+- [Category.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/domain/Category.java) — `getId`, `getCode`, `getDefaultDepartmentId`, `isRequiresGeolocation`, `isArchived`, `getCreatedAt`, `getUpdatedAt`
+- [Department.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/domain/Department.java) — `getId`, `getCode`, `getName`, `getDescription`, `isArchived`, `getCreatedAt`, `getUpdatedAt`
+- [District.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/domain/District.java) — `getId`, `getCode`, `getName`, `getBoundary`, `getCreatedAt`, `getUpdatedAt`
+- [MunicipalService.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/domain/MunicipalService.java) — `getId`, `getDepartmentId`, `getCode`, `getName`, `getDurationMinutes`, `isArchived`, `getCreatedAt`, `getUpdatedAt`
+- [CategoryRepository.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/infrastructure/CategoryRepository.java)
+- [DepartmentRepository.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/infrastructure/DepartmentRepository.java)
+- [DistrictRepository.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/infrastructure/DistrictRepository.java)
+- [MunicipalServiceRepository.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/infrastructure/MunicipalServiceRepository.java)
+- [ReferenceDataController.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/presentation/ReferenceDataController.java) — `departments`, `categories`, `districts`, `services`
+- [CategoryResponse.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/presentation/dto/CategoryResponse.java) — `from`
+- [DepartmentResponse.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/presentation/dto/DepartmentResponse.java) — `from`
+- [DistrictResponse.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/presentation/dto/DistrictResponse.java) — `from`
+- [ServiceResponse.java](../backend/src/main/java/kz/almaty/smartcity/referencedata/presentation/dto/ServiceResponse.java) — `from`
 
 ### shared
 
-- [AppAiProperties.java](../backend/src/main/java/kz/shymkent/smartcity/shared/config/AppAiProperties.java) — `getProvider`, `setProvider`, `getApiKey`, `setApiKey`, `getOpenaiApiKey`, `setOpenaiApiKey`, `getOpenaiBaseUrl`, `setOpenaiBaseUrl`, `getAgentName`, `setAgentName`, `getEffectiveApiKey`, `isOpenai`, `isSupportedProvider`, `getGeminiBaseUrl`, `setGeminiBaseUrl`, `getAnthropicBaseUrl`, `setAnthropicBaseUrl`, `getAnthropicVersion`, `setAnthropicVersion`, `getChatModel`, `setChatModel`, `getEmbeddingModel`, `setEmbeddingModel`, `getMaxTokens`, `setMaxTokens`, `getMaxHistoryMessages`, `setMaxHistoryMessages`, `isConfigured`, `isGemini`
-- [AppCorsProperties.java](../backend/src/main/java/kz/shymkent/smartcity/shared/config/AppCorsProperties.java) — `getAllowedOrigins`, `setAllowedOrigins`
-- [AppFileStorageProperties.java](../backend/src/main/java/kz/shymkent/smartcity/shared/config/AppFileStorageProperties.java) — `getBackend`, `setBackend`, `getLocalRoot`, `setLocalRoot`, `getSignedUrlTtlMinutes`, `setSignedUrlTtlMinutes`
-- [AppSecurityProperties.java](../backend/src/main/java/kz/shymkent/smartcity/shared/config/AppSecurityProperties.java) — `getJwt`, `getLockout`, `getPassword`, `getMfa`, `getAccessTokenTtlMinutesStaff`, `setAccessTokenTtlMinutesStaff`, `getAccessTokenTtlHoursCitizen`, `setAccessTokenTtlHoursCitizen`, `getRefreshTokenTtlDays`, `setRefreshTokenTtlDays`, `getPrivateKey`, `setPrivateKey`, `getPublicKey`, `setPublicKey`, `getMaxAttempts`, `setMaxAttempts`, `getWindowMinutes`, `setWindowMinutes`, `getLockoutMinutes`, `setLockoutMinutes`, `getMinLength`, `setMinLength`, `getEncryptionKey`, `setEncryptionKey`, `getIssuer`, `setIssuer`, `getRequiredRoles`, `setRequiredRoles`
-- [CorsConfig.java](../backend/src/main/java/kz/shymkent/smartcity/shared/config/CorsConfig.java) — `corsConfigurationSource`
-- [JacksonConfig.java](../backend/src/main/java/kz/shymkent/smartcity/shared/config/JacksonConfig.java) — `objectMapper`
-- [PageResponse.java](../backend/src/main/java/kz/shymkent/smartcity/shared/dto/PageResponse.java) — `of`
-- [AbstractDomainEvent.java](../backend/src/main/java/kz/shymkent/smartcity/shared/event/AbstractDomainEvent.java) — `eventId`, `occurredAt`
-- [DomainAuditableEvent.java](../backend/src/main/java/kz/shymkent/smartcity/shared/event/DomainAuditableEvent.java)
-- [DomainEvent.java](../backend/src/main/java/kz/shymkent/smartcity/shared/event/DomainEvent.java)
-- [DomainEventPublisher.java](../backend/src/main/java/kz/shymkent/smartcity/shared/event/DomainEventPublisher.java)
-- [SpringDomainEventPublisher.java](../backend/src/main/java/kz/shymkent/smartcity/shared/event/SpringDomainEventPublisher.java) — `publish`
-- [AccountLockedException.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/AccountLockedException.java)
-- [ApiError.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/ApiError.java) — `of`, `validation`
-- [ApplicationException.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/ApplicationException.java) — `getErrorCode`, `getStatus`
-- [ConflictException.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/ConflictException.java)
-- [ForbiddenException.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/ForbiddenException.java)
-- [GlobalExceptionHandler.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/GlobalExceptionHandler.java) — `handleApplicationException`, `handleValidation`, `handleBadCredentials`, `handleAccessDenied`, `handleUnexpected`
-- [ResourceNotFoundException.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/ResourceNotFoundException.java)
-- [UnauthorizedException.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/UnauthorizedException.java)
-- [ValidationException.java](../backend/src/main/java/kz/shymkent/smartcity/shared/exception/ValidationException.java)
-- [GeoJson.java](../backend/src/main/java/kz/shymkent/smartcity/shared/geo/GeoJson.java) — `fromPoint`, `fromMultiPolygon`, `feature`, `featureCollection`
-- [GeoPoints.java](../backend/src/main/java/kz/shymkent/smartcity/shared/geo/GeoPoints.java) — `of`, `latitudeOf`, `longitudeOf`
-- [ReferenceCodeGenerator.java](../backend/src/main/java/kz/shymkent/smartcity/shared/infrastructure/ReferenceCodeGenerator.java) — `next`
-- [CurrentUser.java](../backend/src/main/java/kz/shymkent/smartcity/shared/security/CurrentUser.java) — `get`, `require`, `requireUserId`
-- [DepartmentAccessPolicy.java](../backend/src/main/java/kz/shymkent/smartcity/shared/security/DepartmentAccessPolicy.java) — `requireDepartment`, `requireDepartmentHead`, `requireActiveAssigneeInDepartment`
-- [Role.java](../backend/src/main/java/kz/shymkent/smartcity/shared/security/Role.java) — `isStaffRole`
-- [UserPrincipal.java](../backend/src/main/java/kz/shymkent/smartcity/shared/security/UserPrincipal.java) — `isMfaPending`, `getUserId`, `getRole`, `requireDepartmentId`, `getDepartmentId`, `getSupplementaryPermissions`, `getAuthorities`, `getPassword`, `getUsername`, `isAccountNonExpired`, `isAccountNonLocked`, `isCredentialsNonExpired`, `isEnabled`
-- [Email.java](../backend/src/main/java/kz/shymkent/smartcity/shared/valueobject/Email.java)
-- [Language.java](../backend/src/main/java/kz/shymkent/smartcity/shared/valueobject/Language.java) — `fromCode`
-- [PhoneNumber.java](../backend/src/main/java/kz/shymkent/smartcity/shared/valueobject/PhoneNumber.java)
+- [AppAiProperties.java](../backend/src/main/java/kz/almaty/smartcity/shared/config/AppAiProperties.java) — `getProvider`, `setProvider`, `getApiKey`, `setApiKey`, `getOpenaiApiKey`, `setOpenaiApiKey`, `getOpenaiBaseUrl`, `setOpenaiBaseUrl`, `getAgentName`, `setAgentName`, `getEffectiveApiKey`, `isOpenai`, `isSupportedProvider`, `getGeminiBaseUrl`, `setGeminiBaseUrl`, `getAnthropicBaseUrl`, `setAnthropicBaseUrl`, `getAnthropicVersion`, `setAnthropicVersion`, `getChatModel`, `setChatModel`, `getEmbeddingModel`, `setEmbeddingModel`, `getMaxTokens`, `setMaxTokens`, `getMaxHistoryMessages`, `setMaxHistoryMessages`, `isConfigured`, `isGemini`
+- [AppCorsProperties.java](../backend/src/main/java/kz/almaty/smartcity/shared/config/AppCorsProperties.java) — `getAllowedOrigins`, `setAllowedOrigins`
+- [AppFileStorageProperties.java](../backend/src/main/java/kz/almaty/smartcity/shared/config/AppFileStorageProperties.java) — `getBackend`, `setBackend`, `getLocalRoot`, `setLocalRoot`, `getSignedUrlTtlMinutes`, `setSignedUrlTtlMinutes`
+- [AppSecurityProperties.java](../backend/src/main/java/kz/almaty/smartcity/shared/config/AppSecurityProperties.java) — `getJwt`, `getLockout`, `getPassword`, `getMfa`, `getAccessTokenTtlMinutesStaff`, `setAccessTokenTtlMinutesStaff`, `getAccessTokenTtlHoursCitizen`, `setAccessTokenTtlHoursCitizen`, `getRefreshTokenTtlDays`, `setRefreshTokenTtlDays`, `getPrivateKey`, `setPrivateKey`, `getPublicKey`, `setPublicKey`, `getMaxAttempts`, `setMaxAttempts`, `getWindowMinutes`, `setWindowMinutes`, `getLockoutMinutes`, `setLockoutMinutes`, `getMinLength`, `setMinLength`, `getEncryptionKey`, `setEncryptionKey`, `getIssuer`, `setIssuer`, `getRequiredRoles`, `setRequiredRoles`
+- [CorsConfig.java](../backend/src/main/java/kz/almaty/smartcity/shared/config/CorsConfig.java) — `corsConfigurationSource`
+- [JacksonConfig.java](../backend/src/main/java/kz/almaty/smartcity/shared/config/JacksonConfig.java) — `objectMapper`
+- [PageResponse.java](../backend/src/main/java/kz/almaty/smartcity/shared/dto/PageResponse.java) — `of`
+- [AbstractDomainEvent.java](../backend/src/main/java/kz/almaty/smartcity/shared/event/AbstractDomainEvent.java) — `eventId`, `occurredAt`
+- [DomainAuditableEvent.java](../backend/src/main/java/kz/almaty/smartcity/shared/event/DomainAuditableEvent.java)
+- [DomainEvent.java](../backend/src/main/java/kz/almaty/smartcity/shared/event/DomainEvent.java)
+- [DomainEventPublisher.java](../backend/src/main/java/kz/almaty/smartcity/shared/event/DomainEventPublisher.java)
+- [SpringDomainEventPublisher.java](../backend/src/main/java/kz/almaty/smartcity/shared/event/SpringDomainEventPublisher.java) — `publish`
+- [AccountLockedException.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/AccountLockedException.java)
+- [ApiError.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/ApiError.java) — `of`, `validation`
+- [ApplicationException.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/ApplicationException.java) — `getErrorCode`, `getStatus`
+- [ConflictException.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/ConflictException.java)
+- [ForbiddenException.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/ForbiddenException.java)
+- [GlobalExceptionHandler.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/GlobalExceptionHandler.java) — `handleApplicationException`, `handleValidation`, `handleBadCredentials`, `handleAccessDenied`, `handleUnexpected`
+- [ResourceNotFoundException.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/ResourceNotFoundException.java)
+- [UnauthorizedException.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/UnauthorizedException.java)
+- [ValidationException.java](../backend/src/main/java/kz/almaty/smartcity/shared/exception/ValidationException.java)
+- [GeoJson.java](../backend/src/main/java/kz/almaty/smartcity/shared/geo/GeoJson.java) — `fromPoint`, `fromMultiPolygon`, `feature`, `featureCollection`
+- [GeoPoints.java](../backend/src/main/java/kz/almaty/smartcity/shared/geo/GeoPoints.java) — `of`, `latitudeOf`, `longitudeOf`
+- [ReferenceCodeGenerator.java](../backend/src/main/java/kz/almaty/smartcity/shared/infrastructure/ReferenceCodeGenerator.java) — `next`
+- [CurrentUser.java](../backend/src/main/java/kz/almaty/smartcity/shared/security/CurrentUser.java) — `get`, `require`, `requireUserId`
+- [DepartmentAccessPolicy.java](../backend/src/main/java/kz/almaty/smartcity/shared/security/DepartmentAccessPolicy.java) — `requireDepartment`, `requireDepartmentHead`, `requireActiveAssigneeInDepartment`
+- [Role.java](../backend/src/main/java/kz/almaty/smartcity/shared/security/Role.java) — `isStaffRole`
+- [UserPrincipal.java](../backend/src/main/java/kz/almaty/smartcity/shared/security/UserPrincipal.java) — `isMfaPending`, `getUserId`, `getRole`, `requireDepartmentId`, `getDepartmentId`, `getSupplementaryPermissions`, `getAuthorities`, `getPassword`, `getUsername`, `isAccountNonExpired`, `isAccountNonLocked`, `isCredentialsNonExpired`, `isEnabled`
+- [Email.java](../backend/src/main/java/kz/almaty/smartcity/shared/valueobject/Email.java)
+- [Language.java](../backend/src/main/java/kz/almaty/smartcity/shared/valueobject/Language.java) — `fromCode`
+- [PhoneNumber.java](../backend/src/main/java/kz/almaty/smartcity/shared/valueobject/PhoneNumber.java)
 
 ### task
 
-- [AddTaskCommentUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/AddTaskCommentUseCase.java) — `add`
-- [AssignTaskUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/AssignTaskUseCase.java) — `assign`
-- [ComplaintCreatedTaskListener.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/ComplaintCreatedTaskListener.java) — `onComplaintCreated`
-- [CreateManualTaskUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/CreateManualTaskUseCase.java) — `create`
-- [GetTaskDetailUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/GetTaskDetailUseCase.java) — `byId`
-- [ListTasksUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/ListTasksUseCase.java) — `mine`, `queue`
-- [SlaEscalatedEvent.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/SlaEscalatedEvent.java)
-- [SlaEscalationJob.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/SlaEscalationJob.java) — `checkOverdue`
-- [TaskDetail.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/TaskDetail.java)
-- [TaskSummary.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/TaskSummary.java) — `from`
-- [UpdateTaskStatusUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/task/application/UpdateTaskStatusUseCase.java) — `updateStatus`
-- [Task.java](../backend/src/main/java/kz/shymkent/smartcity/task/domain/Task.java) — `assign`, `changeStatus`, `getId`, `getComplaintId`, `getTitle`, `getDescription`, `getStatus`, `getAssigneeId`, `getDepartmentId`, `getSlaDueAt`, `setSlaDueAt`, `isSlaPaused`, `getCreatedAt`, `getUpdatedAt`
-- [TaskComment.java](../backend/src/main/java/kz/shymkent/smartcity/task/domain/TaskComment.java) — `getId`, `getTaskId`, `getAuthorId`, `getBody`, `isInternal`, `getCreatedAt`
-- [TaskStatus.java](../backend/src/main/java/kz/shymkent/smartcity/task/domain/TaskStatus.java)
-- [TaskStatusHistoryEntry.java](../backend/src/main/java/kz/shymkent/smartcity/task/domain/TaskStatusHistoryEntry.java) — `getId`, `getTaskId`, `getFromStatus`, `getToStatus`, `getReason`, `getChangedBy`, `getChangedAt`
-- [TaskCommentRepository.java](../backend/src/main/java/kz/shymkent/smartcity/task/infrastructure/TaskCommentRepository.java)
-- [TaskRepository.java](../backend/src/main/java/kz/shymkent/smartcity/task/infrastructure/TaskRepository.java)
-- [TaskStatusHistoryRepository.java](../backend/src/main/java/kz/shymkent/smartcity/task/infrastructure/TaskStatusHistoryRepository.java)
-- [TaskController.java](../backend/src/main/java/kz/shymkent/smartcity/task/presentation/TaskController.java) — `create`, `mine`, `queue`, `get`, `assign`, `updateStatus`, `addComment`
-- [AddCommentRequest.java](../backend/src/main/java/kz/shymkent/smartcity/task/presentation/dto/AddCommentRequest.java)
-- [AssignTaskRequest.java](../backend/src/main/java/kz/shymkent/smartcity/task/presentation/dto/AssignTaskRequest.java)
-- [CreateTaskRequest.java](../backend/src/main/java/kz/shymkent/smartcity/task/presentation/dto/CreateTaskRequest.java)
-- [UpdateTaskStatusRequest.java](../backend/src/main/java/kz/shymkent/smartcity/task/presentation/dto/UpdateTaskStatusRequest.java)
+- [AddTaskCommentUseCase.java](../backend/src/main/java/kz/almaty/smartcity/task/application/AddTaskCommentUseCase.java) — `add`
+- [AssignTaskUseCase.java](../backend/src/main/java/kz/almaty/smartcity/task/application/AssignTaskUseCase.java) — `assign`
+- [ComplaintCreatedTaskListener.java](../backend/src/main/java/kz/almaty/smartcity/task/application/ComplaintCreatedTaskListener.java) — `onComplaintCreated`
+- [CreateManualTaskUseCase.java](../backend/src/main/java/kz/almaty/smartcity/task/application/CreateManualTaskUseCase.java) — `create`
+- [GetTaskDetailUseCase.java](../backend/src/main/java/kz/almaty/smartcity/task/application/GetTaskDetailUseCase.java) — `byId`
+- [ListTasksUseCase.java](../backend/src/main/java/kz/almaty/smartcity/task/application/ListTasksUseCase.java) — `mine`, `queue`
+- [SlaEscalatedEvent.java](../backend/src/main/java/kz/almaty/smartcity/task/application/SlaEscalatedEvent.java)
+- [SlaEscalationJob.java](../backend/src/main/java/kz/almaty/smartcity/task/application/SlaEscalationJob.java) — `checkOverdue`
+- [TaskDetail.java](../backend/src/main/java/kz/almaty/smartcity/task/application/TaskDetail.java)
+- [TaskSummary.java](../backend/src/main/java/kz/almaty/smartcity/task/application/TaskSummary.java) — `from`
+- [UpdateTaskStatusUseCase.java](../backend/src/main/java/kz/almaty/smartcity/task/application/UpdateTaskStatusUseCase.java) — `updateStatus`
+- [Task.java](../backend/src/main/java/kz/almaty/smartcity/task/domain/Task.java) — `assign`, `changeStatus`, `getId`, `getComplaintId`, `getTitle`, `getDescription`, `getStatus`, `getAssigneeId`, `getDepartmentId`, `getSlaDueAt`, `setSlaDueAt`, `isSlaPaused`, `getCreatedAt`, `getUpdatedAt`
+- [TaskComment.java](../backend/src/main/java/kz/almaty/smartcity/task/domain/TaskComment.java) — `getId`, `getTaskId`, `getAuthorId`, `getBody`, `isInternal`, `getCreatedAt`
+- [TaskStatus.java](../backend/src/main/java/kz/almaty/smartcity/task/domain/TaskStatus.java)
+- [TaskStatusHistoryEntry.java](../backend/src/main/java/kz/almaty/smartcity/task/domain/TaskStatusHistoryEntry.java) — `getId`, `getTaskId`, `getFromStatus`, `getToStatus`, `getReason`, `getChangedBy`, `getChangedAt`
+- [TaskCommentRepository.java](../backend/src/main/java/kz/almaty/smartcity/task/infrastructure/TaskCommentRepository.java)
+- [TaskRepository.java](../backend/src/main/java/kz/almaty/smartcity/task/infrastructure/TaskRepository.java)
+- [TaskStatusHistoryRepository.java](../backend/src/main/java/kz/almaty/smartcity/task/infrastructure/TaskStatusHistoryRepository.java)
+- [TaskController.java](../backend/src/main/java/kz/almaty/smartcity/task/presentation/TaskController.java) — `create`, `mine`, `queue`, `get`, `assign`, `updateStatus`, `addComment`
+- [AddCommentRequest.java](../backend/src/main/java/kz/almaty/smartcity/task/presentation/dto/AddCommentRequest.java)
+- [AssignTaskRequest.java](../backend/src/main/java/kz/almaty/smartcity/task/presentation/dto/AssignTaskRequest.java)
+- [CreateTaskRequest.java](../backend/src/main/java/kz/almaty/smartcity/task/presentation/dto/CreateTaskRequest.java)
+- [UpdateTaskStatusRequest.java](../backend/src/main/java/kz/almaty/smartcity/task/presentation/dto/UpdateTaskStatusRequest.java)
 
 ### user
 
-- [GetCurrentUserProfileUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/user/application/GetCurrentUserProfileUseCase.java) — `get`
-- [ListStaffUseCase.java](../backend/src/main/java/kz/shymkent/smartcity/user/application/ListStaffUseCase.java) — `byDepartment`
-- [StaffDirectoryEntry.java](../backend/src/main/java/kz/shymkent/smartcity/user/application/StaffDirectoryEntry.java)
-- [UserProfile.java](../backend/src/main/java/kz/shymkent/smartcity/user/application/UserProfile.java)
-- [Citizen.java](../backend/src/main/java/kz/shymkent/smartcity/user/domain/Citizen.java) — `getUserId`, `getUser`, `getFullName`, `setFullName`, `isNotifyEmail`, `setNotifyEmail`, `isNotifySms`, `setNotifySms`
-- [StaffProfile.java](../backend/src/main/java/kz/shymkent/smartcity/user/domain/StaffProfile.java) — `getUserId`, `getUser`, `getFullName`, `getDepartmentId`, `getPosition`, `getInvitedBy`
-- [User.java](../backend/src/main/java/kz/shymkent/smartcity/user/domain/User.java) — `isLocked`, `registerFailedLogin`, `registerSuccessfulLogin`, `activate`, `deactivate`, `changePassword`, `setPendingMfaSecret`, `confirmMfaEnrollment`, `getId`, `getEmail`, `getPhone`, `getPasswordHash`, `getUserType`, `getRole`, `getStatus`, `isMfaEnabled`, `getMfaSecret`, `getFailedLoginAttempts`, `getLockedUntil`, `getPreferredLanguage`, `setPreferredLanguage`, `getCreatedAt`, `getUpdatedAt`
-- [UserStatus.java](../backend/src/main/java/kz/shymkent/smartcity/user/domain/UserStatus.java)
-- [UserType.java](../backend/src/main/java/kz/shymkent/smartcity/user/domain/UserType.java)
-- [CitizenRepository.java](../backend/src/main/java/kz/shymkent/smartcity/user/infrastructure/CitizenRepository.java)
-- [StaffProfileRepository.java](../backend/src/main/java/kz/shymkent/smartcity/user/infrastructure/StaffProfileRepository.java)
-- [UserRepository.java](../backend/src/main/java/kz/shymkent/smartcity/user/infrastructure/UserRepository.java)
-- [UserController.java](../backend/src/main/java/kz/shymkent/smartcity/user/presentation/UserController.java) — `me`, `staff`
+- [GetCurrentUserProfileUseCase.java](../backend/src/main/java/kz/almaty/smartcity/user/application/GetCurrentUserProfileUseCase.java) — `get`
+- [ListStaffUseCase.java](../backend/src/main/java/kz/almaty/smartcity/user/application/ListStaffUseCase.java) — `byDepartment`
+- [StaffDirectoryEntry.java](../backend/src/main/java/kz/almaty/smartcity/user/application/StaffDirectoryEntry.java)
+- [UserProfile.java](../backend/src/main/java/kz/almaty/smartcity/user/application/UserProfile.java)
+- [Citizen.java](../backend/src/main/java/kz/almaty/smartcity/user/domain/Citizen.java) — `getUserId`, `getUser`, `getFullName`, `setFullName`, `isNotifyEmail`, `setNotifyEmail`, `isNotifySms`, `setNotifySms`
+- [StaffProfile.java](../backend/src/main/java/kz/almaty/smartcity/user/domain/StaffProfile.java) — `getUserId`, `getUser`, `getFullName`, `getDepartmentId`, `getPosition`, `getInvitedBy`
+- [User.java](../backend/src/main/java/kz/almaty/smartcity/user/domain/User.java) — `isLocked`, `registerFailedLogin`, `registerSuccessfulLogin`, `activate`, `deactivate`, `changePassword`, `setPendingMfaSecret`, `confirmMfaEnrollment`, `getId`, `getEmail`, `getPhone`, `getPasswordHash`, `getUserType`, `getRole`, `getStatus`, `isMfaEnabled`, `getMfaSecret`, `getFailedLoginAttempts`, `getLockedUntil`, `getPreferredLanguage`, `setPreferredLanguage`, `getCreatedAt`, `getUpdatedAt`
+- [UserStatus.java](../backend/src/main/java/kz/almaty/smartcity/user/domain/UserStatus.java)
+- [UserType.java](../backend/src/main/java/kz/almaty/smartcity/user/domain/UserType.java)
+- [CitizenRepository.java](../backend/src/main/java/kz/almaty/smartcity/user/infrastructure/CitizenRepository.java)
+- [StaffProfileRepository.java](../backend/src/main/java/kz/almaty/smartcity/user/infrastructure/StaffProfileRepository.java)
+- [UserRepository.java](../backend/src/main/java/kz/almaty/smartcity/user/infrastructure/UserRepository.java)
+- [UserController.java](../backend/src/main/java/kz/almaty/smartcity/user/presentation/UserController.java) — `me`, `staff`
 
 ### Интерфейс
 

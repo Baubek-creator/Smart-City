@@ -49,11 +49,14 @@ export async function getServices(): Promise<MunicipalServiceOption[]> {
 }
 
 const PLACE_LABELS: Record<string, Record<string, string>> = {
-  ABAY: { kk: 'Абай ауданы', ru: 'Абайский район', en: 'Abay District' },
-  AL_FARABI: { kk: 'Әл-Фараби ауданы', ru: 'Аль-Фарабийский район', en: 'Al-Farabi District' },
-  ENBEKSHI: { kk: 'Еңбекші ауданы', ru: 'Енбекшинский район', en: 'Enbekshi District' },
-  KARATAU: { kk: 'Қаратау ауданы', ru: 'Каратауский район', en: 'Karatau District' },
-  TURAN: { kk: 'Тұран ауданы', ru: 'район Туран', en: 'Turan District' },
+  ALATAU: { kk: 'Алатау ауданы', ru: 'Алатауский район', en: 'Alatau District' },
+  ALMALY: { kk: 'Алмалы ауданы', ru: 'Алмалинский район', en: 'Almaly District' },
+  AUEZOV: { kk: 'Әуезов ауданы', ru: 'Ауэзовский район', en: 'Auezov District' },
+  BOSTANDYK: { kk: 'Бостандық ауданы', ru: 'Бостандыкский район', en: 'Bostandyk District' },
+  MEDEU: { kk: 'Медеу ауданы', ru: 'Медеуский район', en: 'Medeu District' },
+  NAURYZBAY: { kk: 'Наурызбай ауданы', ru: 'Наурызбайский район', en: 'Nauryzbay District' },
+  TURKSIB: { kk: 'Түрксіб ауданы', ru: 'Турксибский район', en: 'Turksib District' },
+  ZHETYSU: { kk: 'Жетісу ауданы', ru: 'Жетысуский район', en: 'Zhetysu District' },
   UTILITIES: { kk: 'ТКШ бөлімі', ru: 'Отдел ЖКХ', en: 'Housing & Utilities Department' },
   ROADS: { kk: 'Жол және көлік бөлімі', ru: 'Отдел дорог и транспорта', en: 'Roads & Transport Department' },
   LANDSCAPING: { kk: 'Абаттандыру бөлімі', ru: 'Отдел благоустройства', en: 'Urban Improvement Department' },

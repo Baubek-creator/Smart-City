@@ -1,7 +1,7 @@
 {
   "schedule": {
     "title": "Resident appointments",
-    "help": "Select a service and date to open appointments from 09:00 to 17:00 Shymkent time. Select a time to see its bookings.",
+    "help": "Select a service and date to open appointments from 09:00 to 17:00 Almaty time. Select a time to see its bookings.",
     "empty": "Your department has no appointment services yet.",
     "date": "Appointment date",
     "occupancy": "Booked / total places"
@@ -20,8 +20,8 @@
     "failed": "Check the form and your access."
   },
   "app": {
-    "name": "Smart Shymkent",
-    "footer": "Smart Shymkent — a municipal services platform for the city of Shymkent."
+    "name": "Smart Almaty",
+    "footer": "Smart Almaty — a municipal services platform for the city of Almaty."
   },
   "nav": {
     "trackComplaint": "Track a complaint",
@@ -58,11 +58,11 @@
     "dark": "Switch to dark theme"
   },
   "home": {
-    "title": "Welcome to Smart Shymkent",
+    "title": "Welcome to Smart Almaty",
     "welcomeBack": "Welcome back, {{name}}.",
     "welcomeAnonymous": "Report an issue, track an existing complaint, or book an appointment with the city.",
-    "subtitle": "A single place to reach every municipal service in Shymkent.",
-    "heroEyebrow": "City of Shymkent · municipal services",
+    "subtitle": "A single place to reach every municipal service in Almaty.",
+    "heroEyebrow": "City of Almaty · municipal services",
     "actionsTitle": "What would you like to do?",
     "actions": {
       "submitComplaint": {
@@ -75,7 +75,7 @@
       },
       "map": {
         "title": "City map",
-        "desc": "See reported issues across Shymkent's districts on a live map."
+        "desc": "See reported issues across Almaty's districts on a live map."
       },
       "assistant": {
         "title": "Ask the assistant",
@@ -170,7 +170,7 @@
     "trackComplaint": "Track a complaint",
     "myComplaints": "My complaints",
     "publicMap": "City map",
-    "aiAssistant": "Shymkent AI",
+    "aiAssistant": "Almaty AI",
     "bookAppointment": "Book an appointment",
     "dashboard": "Dashboard",
     "complaintQueue": "Complaint queue",
@@ -250,7 +250,7 @@
     "legendTitle": "Legend"
   },
   "assistant": {
-    "subtitle": "Shymkent AI helps with city-service questions and everyday tasks. Verify official details with staff.",
+    "subtitle": "Almaty AI helps with city-service questions and everyday tasks. Verify official details with staff.",
     "empty": "Ask “How do I file a complaint?” or “Help me draft a request.” Never share passwords or sensitive records.",
     "escalated": "I'm not fully confident in this answer — a staff member can help further.",
     "error": "Something went wrong. Please try again.",
@@ -259,7 +259,7 @@
     "newChat": "New chat",
     "typing": "The assistant is typing…",
     "restoring": "Restoring your conversation…",
-    "disclaimer": "Shymkent AI may make mistakes. Verify official details and never share confidential information.",
+    "disclaimer": "Almaty AI may make mistakes. Verify official details and never share confidential information.",
     "suggestion1": "How do I report a problem in the city?",
     "suggestion2": "Help me draft a request to city services",
     "suggestion3": "Explain how appointment booking works"
@@ -287,7 +287,7 @@
         "description": "Municipal vehicles by type and department."
       }
     },
-    "title": "Open Data Shymkent",
+    "title": "Open Data Almaty",
     "subtitle": "Public city datasets — always computed live from current data, never a stale export.",
     "download": "Download JSON",
     "featureCount": "{{count}} features",

@@ -29,7 +29,7 @@ logging:
       console: ecs
   level:
     root: WARN
-    kz.shymkent.smartcity: INFO
+    kz.almaty.smartcity: INFO
 
 app:
   security:

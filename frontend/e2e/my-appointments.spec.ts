@@ -21,8 +21,8 @@ test('clicking the map fills in the coordinates of a complaint', async ({ page }
   await page.goto('/complaints/submit');
   await page.locator('.simple-map').click({ position: { x: 150, y: 120 } });
   const coordinates = page.locator('form input[placeholder]');
-  await expect(coordinates.first()).toHaveValue(/^42\./);
-  await expect(coordinates.nth(1)).toHaveValue(/^69\./);
+  await expect(coordinates.first()).toHaveValue(/^43[.]/);
+  await expect(coordinates.nth(1)).toHaveValue(/^7[67][.]/);
 });
 
 test('two tabs of one resident both stay signed in', async ({ context, page, request }) => {

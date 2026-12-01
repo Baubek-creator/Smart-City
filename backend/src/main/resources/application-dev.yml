@@ -10,7 +10,7 @@ spring:
 
 logging:
   level:
-    kz.shymkent.smartcity: DEBUG
+    kz.almaty.smartcity: DEBUG
     org.springframework.security: INFO
 
 app:

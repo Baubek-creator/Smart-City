@@ -25,7 +25,7 @@ let refreshInFlight: Promise<string | null> | null = null;
 
 /** Tabs share one refresh cookie, so only one of them may exchange it at a time. */
 function exclusively<T>(work: () => Promise<T>): Promise<T> {
-  return navigator.locks ? navigator.locks.request('smart-shymkent-refresh', work) : work();
+  return navigator.locks ? navigator.locks.request('smart-almaty-refresh', work) : work();
 }
 
 async function requestRefresh(attempt = 0): Promise<string> {

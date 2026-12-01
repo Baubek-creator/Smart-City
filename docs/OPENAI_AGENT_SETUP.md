@@ -1,4 +1,4 @@
-# Shymkent AI — OpenAI Responses API integration
+# Almaty AI — OpenAI Responses API integration
 
 ## What changed
 
@@ -16,7 +16,7 @@ Production Compose defaults to `AI_PROVIDER=local`. In this mode the assistant a
    ```dotenv
    AI_PROVIDER=openai
    AI_CHAT_MODEL=gpt-4.1-mini
-   AI_AGENT_NAME=Shymkent AI
+   AI_AGENT_NAME=Almaty AI
    OPENAI_API_KEY=YOUR_PRIVATE_OPENAI_PROJECT_KEY
    ```
 
