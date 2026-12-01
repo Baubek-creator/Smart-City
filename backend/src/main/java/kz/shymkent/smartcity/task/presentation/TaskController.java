@@ -97,6 +97,6 @@ public class TaskController {
     }
 
     private Pageable pageable(int page, int size) {
-        return PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        return PageRequest.of(Math.clamp(page, 0, 100_000), Math.min(Math.max(size, 1), 100));
     }
 }

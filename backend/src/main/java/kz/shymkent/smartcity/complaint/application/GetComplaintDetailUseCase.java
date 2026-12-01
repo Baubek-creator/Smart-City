@@ -97,7 +97,7 @@ public class GetComplaintDetailUseCase {
                 categoryCode, c.getDepartmentId(), c.getDistrictId(), lat, lng, c.getAddressText(),
                 c.getCitizenId() == null, c.getRating(), c.getRatingComment(), c.getResolutionNote(),
                 c.getCreatedAt(), c.getUpdatedAt(), history, attachments,
-                c.getStatus().next().stream().sorted().toList(), c.getSlaDueAt(), c.getAiUrgency(), c.getAiConfidence(),
+                c.getStatus().next().stream().filter(n -> n != kz.shymkent.smartcity.complaint.domain.ComplaintStatus.ASSIGNED).sorted().toList(), c.getSlaDueAt(), c.getAiUrgency(), c.getAiConfidence(),
                 c.getAiRationale(), null);
     }
 

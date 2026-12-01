@@ -81,6 +81,6 @@ public class UpdateComplaintStatusUseCase {
     }
 
     private Complaint load(UUID id) {
-        return complaintRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Complaint not found."));
+        return complaintRepository.findForUpdate(id).orElseThrow(() -> new ResourceNotFoundException("Complaint not found."));
     }
 }

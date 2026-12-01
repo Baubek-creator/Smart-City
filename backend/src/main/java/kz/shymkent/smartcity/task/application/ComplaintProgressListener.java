@@ -38,6 +38,14 @@ public class ComplaintProgressListener {
         UUID actor = CurrentUser.get().map(UserPrincipal::getUserId).orElse(null);
         tasks.findByComplaintId(event.complaintId()).ifPresent(task -> {
             TaskStatus previous = task.getStatus();
+            if (target == TaskStatus.IN_PROGRESS && task.getAssigneeId() == null) {
+                var user = CurrentUser.get().orElse(null);
+                // An employee who starts the work becomes its assignee. A manager has to choose one.
+                if (user == null || user.getRole() != kz.shymkent.smartcity.shared.security.Role.DEPARTMENT_STAFF) {
+                    throw new kz.shymkent.smartcity.shared.exception.ConflictException("Assign the task to an employee first.");
+                }
+                task.assign(user.getUserId());
+            }
             if (task.follow(target)) record(task, previous, "Complaint " + event.toStatus(), actor);
         });
     }

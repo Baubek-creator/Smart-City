@@ -83,7 +83,7 @@ public class ComplaintController {
     @PreAuthorize("permitAll()")
     public ComplaintDetail track(@PathVariable String referenceNumber,
                                  @RequestHeader(value="X-Complaint-Token",required=false) String token) {
-        return getComplaintDetailUseCase.byReferenceNumber(referenceNumber, token);
+        return getComplaintDetailUseCase.byReferenceNumber(referenceNumber, token).forResident();
     }
 
     @GetMapping("/track/anonymous")
@@ -91,7 +91,7 @@ public class ComplaintController {
     public ComplaintDetail trackAnonymous(@RequestHeader(value="X-Complaint-Token", required=false) String token) {
         if (token == null || token.length() < 30 || token.length() > 128)
             throw new ResourceNotFoundException("No complaint found for that tracking token.");
-        return getComplaintDetailUseCase.byAnonymousTrackingToken(token);
+        return getComplaintDetailUseCase.byAnonymousTrackingToken(token).forResident();
     }
 
     @GetMapping("/mine")
@@ -123,12 +123,15 @@ public class ComplaintController {
         Complaint complaint = getComplaintDetailUseCase.loadEntity(id);
         authorizeView(complaint);
         return CurrentUser.require().getRole() == Role.CITIZEN
-                ? getComplaintDetailUseCase.byId(id) : getComplaintDetailUseCase.byIdForStaff(id);
+                ? getComplaintDetailUseCase.byId(id).forResident() : getComplaintDetailUseCase.byIdForStaff(id);
     }
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')")
     public ResponseEntity<Void> updateStatus(@PathVariable UUID id, @Valid @RequestBody UpdateStatusRequest request) {
+        if (request.status() == kz.shymkent.smartcity.complaint.domain.ComplaintStatus.ASSIGNED) {
+            throw new kz.shymkent.smartcity.shared.exception.ConflictException("Assign the task to an employee first.");
+        }
         updateComplaintStatusUseCase.updateStatus(id, request.status(), request.note(), CurrentUser.requireUserId());
         return ResponseEntity.noContent().build();
     }
@@ -155,7 +158,7 @@ public class ComplaintController {
         Complaint complaint = getComplaintDetailUseCase.loadEntity(id);
         authorizeView(complaint, anonymousToken);
         uploadAttachmentUseCase.upload(id, file.getInputStream(), file.getSize(), file.getOriginalFilename(),
-                file.getContentType(), CurrentUser.get().map(UserPrincipal::getUserId).orElse(null));
+                file.getContentType(), CurrentUser.get().map(UserPrincipal::getUserId).orElse(null), c -> authorizeView(c, anonymousToken));
         return ResponseEntity.status(201).build();
     }
 
@@ -198,6 +201,6 @@ public class ComplaintController {
     }
 
     private Pageable pageable(int page, int size) {
-        return PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        return PageRequest.of(Math.clamp(page, 0, 100_000), Math.min(Math.max(size, 1), 100));
     }
 }

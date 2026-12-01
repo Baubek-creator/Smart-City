@@ -38,12 +38,19 @@ public class UploadAttachmentUseCase {
         this.tx = tx;
     }
 
-    public UUID upload(UUID complaintId, InputStream content, long sizeBytes, String fileName, String contentType, UUID uploadedBy) {
+    public UUID upload(UUID complaintId, InputStream content, long sizeBytes, String fileName, String contentType, UUID uploadedBy,
+                       java.util.function.Consumer<Complaint> authorize) {
         // Network scanner I/O can take 20 seconds: do not hold a JDBC connection while waiting.
         var checked = validator.check(content, sizeBytes, fileName, contentType);
         return tx.execute(status -> {
-            Complaint complaint = complaintRepository.findById(complaintId)
+            Complaint complaint = complaintRepository.findForUpdate(complaintId)
                     .orElseThrow(() -> new ResourceNotFoundException("Complaint not found."));
+            authorize.accept(complaint);
+            if (complaint.getStatus().isTerminal()) throw new ConflictException("The complaint is finished, files can no longer be added.");
+            if (uploadedBy != null && attachmentRepository.uploadedSince(uploadedBy, java.time.Instant.now().minus(java.time.Duration.ofDays(1)))
+                    + checked.bytes().length > 100L * 1024 * 1024) {
+                throw new ConflictException("Daily upload limit reached.");
+            }
             String storageKey = fileStorageService.store(new ByteArrayInputStream(checked.bytes()), checked.bytes().length,
                     checked.safeName(), checked.contentType());
             org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(

@@ -98,7 +98,7 @@ public class SubmitComplaintUseCase {
         }
 
         UUID citizenId = command.citizenId();
-        String anonymousToken = citizenId == null ? UUID.randomUUID().toString() : null;
+        String anonymousToken = citizenId == null ? trackingToken() : null;
         String referenceNumber = referenceCodeGenerator.next("CMP");
 
         Complaint complaint = new Complaint(referenceNumber, citizenId, anonymousToken, category.getId(),
@@ -119,6 +119,12 @@ public class SubmitComplaintUseCase {
 
         Urgency urgency = aiSuggestion != null ? aiSuggestion.urgency() : null;
         return new SubmitResult(complaint.getId(), referenceNumber, anonymousToken, category.getCode(), urgency, aiSuggestion);
+    }
+
+    private static String trackingToken() {
+        byte[] bytes = new byte[32];
+        new java.security.SecureRandom().nextBytes(bytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
     private String requireNonBlank(String value, String message) {

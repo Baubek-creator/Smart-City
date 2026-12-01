@@ -18,7 +18,7 @@ public class ListComplaintsUseCase {
     }
 
     public PageResponse<ComplaintSummary> mine(UUID citizenId, Pageable pageable) {
-        return PageResponse.of(complaintRepository.findByCitizenIdOrderByCreatedAtDesc(citizenId, pageable), ComplaintSummary::from);
+        return PageResponse.of(complaintRepository.findByCitizenIdOrderByCreatedAtDesc(citizenId, pageable), c -> ComplaintSummary.from(c).forResident());
     }
 
     /** Staff queue. {@code departmentId == null} means "citywide" (city executives /

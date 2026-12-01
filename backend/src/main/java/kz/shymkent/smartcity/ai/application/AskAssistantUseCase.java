@@ -54,6 +54,8 @@ public class AskAssistantUseCase {
             "пока", "нет", "делать", "если", "что", "как", "где", "когда", "почему", "какой", "какая", "какие", "это", "для", "мне",
             "меня", "тебя", "можно", "нужно", "сколько", "или", "про", "при", "есть",
             "қалай", "қайда", "қандай", "қашан", "үшін", "мен", "және", "бар", "бұл");
+    private static final List<String> OUT_OF_SCOPE = List.of("врач", "поликлин", "больниц", "дәрігер", "емхана", "doctor", "hospital",
+            "штраф", "айыппұл", "налог", "салық", "паспорт", "жеке куәлік", "погод", "курс", "суд");
     private static final int MAX_CONTEXT_ARTICLES = 3;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -242,8 +244,13 @@ public class AskAssistantUseCase {
 
     private List<ScoredArticle> rank(String message, List<KbArticleTranslation> candidates) {
         Set<String> queryTokens = tokenize(message);
+        // Subjects the knowledge base does not cover, even when a verb looks familiar.
+        if (queryTokens.stream().anyMatch(q -> OUT_OF_SCOPE.stream().anyMatch(q::startsWith))) return List.of();
         List<ScoredArticle> scored = new ArrayList<>();
         for (KbArticleTranslation candidate : candidates) {
+            // A body mentions many subjects. Only a shared word in the title says what the article is about.
+            Set<String> titleTokens = tokenize(candidate.getTitle());
+            if (queryTokens.stream().noneMatch(q -> titleTokens.stream().anyMatch(t -> sameWord(q, t)))) continue;
             Set<String> docTokens = tokenize(candidate.getTitle() + " " + candidate.getBody());
             int score = 0;
             for (String token : queryTokens) {

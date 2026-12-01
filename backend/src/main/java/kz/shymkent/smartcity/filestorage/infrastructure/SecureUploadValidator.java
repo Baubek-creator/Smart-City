@@ -39,17 +39,21 @@ public class SecureUploadValidator {
                 mime = "image/png"; ext = ".png";
             } else if (data.length >= 3 && (data[0] & 255) == 255 && (data[1] & 255) == 216 && (data[2] & 255) == 255) {
                 mime = "image/jpeg"; ext = ".jpg";
-            } else if (data.length >= 12 && new String(data,0,4,StandardCharsets.US_ASCII).equals("RIFF")
-                    && new String(data,8,4,StandardCharsets.US_ASCII).equals("WEBP")) {
-                mime = "image/webp"; ext = ".webp";
             } else if (data.length >= 5 && new String(data,0,5,StandardCharsets.US_ASCII).equals("%PDF-")) {
                 mime = "application/pdf"; ext = ".pdf";
-            } else throw new ValidationException("Only PNG, JPEG, WEBP or PDF files are accepted.");
+            } else throw new ValidationException("Only PNG, JPEG or PDF files are accepted.");
             if (declaredType != null && !declaredType.isBlank() && !declaredType.equals("application/octet-stream")
                     && !declaredType.equalsIgnoreCase(mime)) {
                 throw new ValidationException("File content does not match declared MIME type.");
             }
+            String name = filename == null ? "" : filename.toLowerCase(java.util.Locale.ROOT);
+            boolean matches = ext.equals(".jpg") ? name.endsWith(".jpg") || name.endsWith(".jpeg") : name.endsWith(ext);
+            if (!name.isEmpty() && !matches) throw new ValidationException("The file extension does not match its content.");
             if (scanEnabled) scan(data);
+            if (!ext.equals(".pdf")) {
+                data = ImageCleaner.clean(data, ext.equals(".png") ? "png" : "jpeg");
+                if (data.length > MAX_BYTES) throw new ValidationException("The image is too large.");
+            }
             // Never reflect user-controlled names into response headers. Store a canonical name.
             return new CheckedFile(data, "attachment" + ext, mime);
         } catch (IOException e) {

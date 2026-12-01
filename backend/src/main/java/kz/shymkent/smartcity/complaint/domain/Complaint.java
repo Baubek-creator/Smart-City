@@ -155,6 +155,7 @@ public class Complaint {
         if (!status.isTerminal() || status == ComplaintStatus.REJECTED) {
             throw new ValidationException("Only a resolved complaint can be rated.");
         }
+        if (this.rating != null) throw new ConflictException("The complaint is already rated.");
         this.rating = rating;
         this.ratingComment = comment;
     }

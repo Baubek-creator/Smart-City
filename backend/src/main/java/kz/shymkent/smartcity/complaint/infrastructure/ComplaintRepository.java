@@ -14,6 +14,11 @@ import java.util.UUID;
 
 public interface ComplaintRepository extends JpaRepository<Complaint, UUID> {
 
+    /** Complaint first, then its task: every change takes the locks in this order. */
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Complaint c where c.id = :id")
+    Optional<Complaint> findForUpdate(@Param("id") UUID id);
+
     Optional<Complaint> findByReferenceNumber(String referenceNumber);
 
     Optional<Complaint> findByAnonymousTrackingToken(String anonymousTrackingToken);

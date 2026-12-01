@@ -37,6 +37,13 @@ public record ComplaintDetail(
         String aiRationale,
         String duplicateOfReference
 ) {
+    /** Triage data is for staff. */
+    public ComplaintDetail forResident() {
+        return new ComplaintDetail(id, referenceNumber, title, description, status, categoryCode, departmentId, districtId, latitude,
+                longitude, addressText, anonymous, rating, ratingComment, resolutionNote, createdAt, updatedAt, history, attachments,
+                List.of(), slaDueAt, null, null, null, null);
+    }
+
     public record StatusHistoryItem(ComplaintStatus fromStatus, ComplaintStatus toStatus, String note, Instant changedAt) {
     }
 

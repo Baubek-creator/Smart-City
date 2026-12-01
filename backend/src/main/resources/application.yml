@@ -1,4 +1,11 @@
 spring:
+  config:
+    # Docker secrets: every file name is a property name.
+    import: "optional:configtree:/run/secrets/"
+  task:
+    scheduling:
+      pool:
+        size: 4
   application:
     name: smart-shymkent-backend
   profiles:
@@ -28,7 +35,7 @@ spring:
         format_sql: true
         default_schema: public
   flyway:
-    enabled: true
+    enabled: ${FLYWAY_ENABLED:true}
     locations: classpath:db/migration
     baseline-on-migrate: false
     placeholders:

@@ -5,5 +5,5 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.UUID;
 
-public record CreateTaskRequest(@NotBlank String title, String description, @NotNull UUID departmentId) {
+public record CreateTaskRequest(@NotBlank @jakarta.validation.constraints.Size(max = 200) String title, @jakarta.validation.constraints.Size(max = 5000) String description, @NotNull UUID departmentId) {
 }

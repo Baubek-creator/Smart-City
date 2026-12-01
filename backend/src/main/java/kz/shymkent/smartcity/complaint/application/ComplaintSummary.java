@@ -27,6 +27,11 @@ public record ComplaintSummary(
         String urgency,
         boolean possibleDuplicate
 ) {
+    public ComplaintSummary forResident() {
+        return new ComplaintSummary(id, referenceNumber, title, status, categoryId, departmentId, districtId, anonymous, rating,
+                createdAt, updatedAt, slaDueAt, null, false);
+    }
+
     public static ComplaintSummary from(Complaint c) {
         return new ComplaintSummary(c.getId(), c.getReferenceNumber(), c.getTitle(), c.getStatus(),
                 c.getCategoryId(), c.getDepartmentId(), c.getDistrictId(), c.getCitizenId() == null,

@@ -54,6 +54,13 @@ public class GenerateTimeSlotsUseCase {
         }
 
         if (windowStart.isBefore(Instant.now())) throw new ValidationException("Slots can only be created in the future.");
+        var city = java.time.ZoneId.of("Asia/Almaty");
+        var from = windowStart.atZone(city);
+        var until = windowEnd.atZone(city);
+        if (!from.toLocalDate().equals(until.toLocalDate()) || from.getHour() < 8
+                || until.toLocalTime().isAfter(java.time.LocalTime.of(20, 0))) {
+            throw new ValidationException("Choose one day between 08:00 and 20:00.");
+        }
         if (Duration.between(windowStart, windowEnd).toMinutes() / durationMinutes > 1000) {
             throw new ValidationException("Generate at most 1000 time slots per request.");
         }

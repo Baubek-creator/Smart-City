@@ -23,7 +23,7 @@ public class RateComplaintUseCase {
 
     @Transactional
     public void rate(UUID complaintId, UUID citizenId, short rating, String comment) {
-        Complaint complaint = complaintRepository.findById(complaintId)
+        Complaint complaint = complaintRepository.findForUpdate(complaintId)
                 .orElseThrow(() -> new ResourceNotFoundException("Complaint not found."));
         if (complaint.getCitizenId() == null || !complaint.getCitizenId().equals(citizenId)) {
             throw new ForbiddenException("You can only rate your own complaints.");

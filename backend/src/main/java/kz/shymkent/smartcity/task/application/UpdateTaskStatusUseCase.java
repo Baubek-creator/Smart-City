@@ -17,11 +17,13 @@ public class UpdateTaskStatusUseCase {
 
     private final TaskRepository taskRepository;
     private final DepartmentAccessPolicy access;
+    private final TaskLocker locker;
     private final TaskStatusHistoryRepository historyRepository;
     private final org.springframework.context.ApplicationEventPublisher events;
 
     public UpdateTaskStatusUseCase(DepartmentAccessPolicy access, TaskRepository taskRepository, TaskStatusHistoryRepository historyRepository,
-                                   org.springframework.context.ApplicationEventPublisher events) {
+                                   org.springframework.context.ApplicationEventPublisher events, TaskLocker locker) {
+        this.locker = locker;
         this.events = events;
         this.taskRepository = taskRepository;
         this.access = access;
@@ -30,6 +32,7 @@ public class UpdateTaskStatusUseCase {
 
     @Transactional
     public void updateStatus(UUID taskId, TaskStatus newStatus, String reason, UUID changedBy) {
+        locker.lock(taskId);
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new ResourceNotFoundException("Task not found."));
         access.requireDepartment(task.getDepartmentId());
         var actor = kz.shymkent.smartcity.shared.security.CurrentUser.require();

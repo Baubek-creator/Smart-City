@@ -17,11 +17,13 @@ public class AssignTaskUseCase {
 
     private final TaskRepository taskRepository;
     private final DepartmentAccessPolicy access;
+    private final TaskLocker locker;
     private final TaskStatusHistoryRepository historyRepository;
     private final org.springframework.context.ApplicationEventPublisher events;
 
     public AssignTaskUseCase(DepartmentAccessPolicy access, TaskRepository taskRepository, TaskStatusHistoryRepository historyRepository,
-                             org.springframework.context.ApplicationEventPublisher events) {
+                             org.springframework.context.ApplicationEventPublisher events, TaskLocker locker) {
+        this.locker = locker;
         this.events = events;
         this.taskRepository = taskRepository;
         this.access = access;
@@ -30,6 +32,7 @@ public class AssignTaskUseCase {
 
     @Transactional
     public void assign(UUID taskId, UUID assigneeId, UUID changedBy) {
+        locker.lock(taskId);
         Task task = taskRepository.findById(taskId).orElseThrow(() -> new ResourceNotFoundException("Task not found."));
         access.requireDepartmentHead(task.getDepartmentId());
         access.requireActiveAssigneeInDepartment(assigneeId, task.getDepartmentId());
