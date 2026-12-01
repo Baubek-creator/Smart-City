@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useLinkToken } from './useLinkToken';
 import { apiClient } from '../../api/client';
 
 export default function VerifyEmailPage() {
   const { t } = useTranslation();
-  const [params] = useSearchParams();
-  const token = params.get('token');
+  const token = useLinkToken();
   const request = useRef<{ token: string; result: Promise<boolean> } | null>(null);
   const [state, setState] = useState<'pending' | 'success' | 'invalid'>('pending');
   useEffect(() => {

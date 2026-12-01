@@ -2,19 +2,20 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import * as authApi from './authApi';
+import { errorMessage } from '../../api/errors';
+import { useLinkToken } from './useLinkToken';
+import { MAX_PASSWORD, MIN_PASSWORD } from './passwordRule';
 
-const passwordRule = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,}$/;
-const schema = z.object({ newPassword: z.string().regex(passwordRule) });
+const schema = z.object({ newPassword: z.string().min(MIN_PASSWORD).max(MAX_PASSWORD) });
 type FormValues = z.infer<typeof schema>;
 
 export default function ResetPasswordPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const token = params.get('token') ?? '';
+  const token = useLinkToken();
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
@@ -27,8 +28,8 @@ export default function ResetPasswordPage() {
     try {
       await authApi.confirmPasswordReset(token, values.newPassword);
       navigate('/auth/login', { replace: true, state: { passwordReset: true } });
-    } catch {
-      setServerError(t('auth.errors.resetLinkInvalid'));
+    } catch (err) {
+      setServerError(errorMessage(err, t('auth.errors.resetLinkInvalid')));
     }
   };
 

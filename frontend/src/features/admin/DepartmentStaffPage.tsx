@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router-dom';
+import { errorMessage } from '../../api/errors';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../auth/authState';
-import { getDepartments, type Department } from '../referencedata/referenceDataApi';
+import { getDepartments, placeLabel, type Department } from '../referencedata/referenceDataApi';
 
 type Member = { userId: string; fullName: string; email: string; role: string };
 
 export default function DepartmentStaffPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const admin = user?.role === 'SYSTEM_ADMINISTRATOR';
   const allowed = admin || user?.role === 'DEPARTMENT_HEAD';
@@ -18,6 +19,7 @@ export default function DepartmentStaffPage() {
   const [revision, refresh] = useState(0);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [link, setLink] = useState('');
   useEffect(() => {
     if (admin)
       getDepartments()
@@ -49,7 +51,7 @@ export default function DepartmentStaffPage() {
     setBusy(true);
     setMessage('');
     try {
-      await apiClient.post('/users/staff', {
+      const { data } = await apiClient.post<{ developmentToken: string | null }>('/users/staff', {
         ...fields,
         departmentId: admin ? department : null,
         role: admin ? fields.role : 'DEPARTMENT_STAFF',
@@ -57,9 +59,9 @@ export default function DepartmentStaffPage() {
       form.reset();
       refresh((n) => n + 1);
       setMessage('saved');
+      setLink(data.developmentToken ? `/auth/reset-password#token=${data.developmentToken}` : '');
     } catch (error) {
-      const response = (error as { response?: { data?: { message?: string } } }).response;
-      setMessage(response?.data?.message || 'failed');
+      setMessage(errorMessage(error, 'failed'));
     } finally {
       setBusy(false);
     }
@@ -74,7 +76,7 @@ export default function DepartmentStaffPage() {
             <option value="">—</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name}
+                {placeLabel(d, i18n.language)}
               </option>
             ))}
           </select>
@@ -94,19 +96,7 @@ export default function DepartmentStaffPage() {
         <label>
           Email <input name="email" type="email" required />
         </label>
-        <label>
-          {t('personnel.password')}{' '}
-          <input
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={10}
-            maxLength={72}
-            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{10,72}"
-            required
-          />
-        </label>
-        <small>{t('auth.errors.passwordPolicy')}</small>
+        <p className="hint">{t('security.invitationHint')}</p>
         {admin && (
           <label>
             {t('personnel.role')}{' '}
@@ -121,6 +111,11 @@ export default function DepartmentStaffPage() {
         </label>
         <button disabled={busy || (admin && !department)}>{t('personnel.add')}</button>
       </form>
+      {link && (
+        <p>
+          {t('security.devLink')}: <code>{link}</code>
+        </p>
+      )}
       {message && <p role="status">{t('personnel.' + message, { defaultValue: message })}</p>}
     </section>
   );

@@ -141,6 +141,7 @@ export default function AppRoutes() {
           <Route path="/staff/fleet" element={<FleetMapPage />} />
 
           <Route path="/staff/admin" element={<AdminPage />} />
+          <Route path="/staff/profile" element={<ProfilePage />} />
           <Route path="/staff/team" element={<DepartmentStaffPage />} />
         </Route>
 

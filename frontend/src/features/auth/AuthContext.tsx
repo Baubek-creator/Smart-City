@@ -53,8 +53,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    await authApi.logout();
+    // Clear the screen first: without a connection the page must not keep showing data.
     setUser(null);
+    sessionStorage.clear();
+    await authApi.logout().catch(() => undefined);
   }, []);
 
   const refreshProfile = useCallback(async () => {

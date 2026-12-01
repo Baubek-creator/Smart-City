@@ -33,7 +33,7 @@ test('restore access using a verification link delivered to the local test mailb
   const letter = await (await request.get(new URL('/api/v1/message/' + id, mailpit).href)).json();
   const link = new URL(letter.Text.match(/https?:\/\/\S+/)[0]);
   expect(link.pathname).toBe('/auth/reset-password');
-  await page.goto(link.pathname + link.search);
+  await page.goto(link.pathname + link.hash);
   await page.locator('#newPassword').fill(password);
   await page.locator('form button[type=submit]').click();
   await expect(page).toHaveURL(/\/auth\/login$/);

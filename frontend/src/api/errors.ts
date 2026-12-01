@@ -3,6 +3,30 @@ import i18n from '../i18n';
 
 /** The server explains refusals in English. These are the ones people meet, as [ru, kk]. */
 const TRANSLATED: Record<string, [string, string]> = {
+  'This password is too common or easy to guess.': [
+    'Этот пароль слишком распространён или легко угадывается.',
+    'Бұл құпиясөз тым жиі қолданылады немесе оңай табылады.',
+  ],
+  'The current password is wrong.': ['Текущий пароль неверен.', 'Қазіргі құпиясөз қате.'],
+  'Too many attempts. Try again in 15 minutes.': [
+    'Слишком много попыток. Повторите через 15 минут.',
+    'Әрекет тым көп. 15 минуттан кейін қайталаңыз.',
+  ],
+  'Assign the task to an employee first.': [
+    'Сначала назначьте исполнителя в разделе «Задачи».',
+    'Алдымен «Тапсырмалар» бөлімінде орындаушыны тағайындаңыз.',
+  ],
+  'The complaint is already rated.': ['Обращение уже оценено.', 'Өтініш бағаланған.'],
+  'Choose one day between 08:00 and 20:00.': [
+    'Выберите один день с 08:00 до 20:00.',
+    'Бір күнді 08:00–20:00 аралығында таңдаңыз.',
+  ],
+  'The image cannot be read.': ['Изображение не читается.', 'Сурет оқылмайды.'],
+  'The image has too many pixels.': ['Изображение слишком большое.', 'Сурет тым үлкен.'],
+  'The file extension does not match its content.': [
+    'Расширение файла не соответствует содержимому.',
+    'Файл кеңейтімі мазмұнына сәйкес келмейді.',
+  ],
   'The location is outside Shymkent.': [
     'Точка находится за пределами Шымкента.',
     'Нүкте Шымкенттен тыс жерде.',

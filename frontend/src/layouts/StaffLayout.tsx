@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
@@ -21,6 +21,7 @@ const navItems: Array<{ to: string; labelKey: string; icon: typeof LayoutDashboa
   { to: '/staff/map', labelKey: 'nav.map', icon: MapIcon },
   { to: '/staff/fleet', labelKey: 'nav.fleet', icon: Truck },
   { to: '/staff/admin', labelKey: 'nav.admin', icon: ShieldCheck },
+  { to: '/staff/profile', labelKey: 'nav.profile', icon: ShieldCheck },
   { to: '/staff/team', labelKey: 'personnel.title', icon: ClipboardList },
 ];
 
@@ -34,6 +35,7 @@ function initials(name?: string | null, email?: string | null): string {
 
 export default function StaffLayout() {
   const { t } = useTranslation();
+  const location = useLocation();
   const { user, logout } = useAuth();
   // These roles exist in the access model, but their screens are not part of this version.
   const withoutWorkspace = user?.role === 'GIS_ANALYST' || user?.role === 'KNOWLEDGE_CURATOR';
@@ -47,7 +49,7 @@ export default function StaffLayout() {
         </div>
         <nav>
           {navItems.map((item) => {
-            if (withoutWorkspace) return null;
+            if (withoutWorkspace && item.to !== '/staff/profile') return null;
             if (
               item.to === '/staff/team' &&
               user?.role !== 'SYSTEM_ADMINISTRATOR' &&
@@ -79,7 +81,11 @@ export default function StaffLayout() {
           </button>
         </header>
         <main className="app-content">
-          {withoutWorkspace ? <p className="card section">{t('fix.noWorkspace')}</p> : <Outlet />}
+          {withoutWorkspace && location.pathname !== '/staff/profile' ? (
+            <p className="card section">{t('fix.noWorkspace')}</p>
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
     </div>

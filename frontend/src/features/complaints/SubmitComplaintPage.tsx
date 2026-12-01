@@ -269,7 +269,7 @@ export default function SubmitComplaintPage() {
           <input
             id="attachment"
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,application/pdf"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
 

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/authState';
+import SecurityCard from './SecurityCard';
 
 /** Two-letter avatar seed from a full name (first + last initial), falling back
  *  to the email's first character. Mirrors the helper in StaffLayout. */
@@ -29,7 +30,7 @@ export default function ProfilePage() {
             <div className="profile-name">{user.fullName ?? user.email}</div>
             <div className="profile-email">{user.email}</div>
           </div>
-          <span className="role-badge">{user.role}</span>
+          <span className="role-badge">{t(`fix.roles.${user.role}`)}</span>
         </div>
 
         <dl className="detail-list">
@@ -38,7 +39,7 @@ export default function ProfilePage() {
           <dt>{t('auth.fields.fullName')}</dt>
           <dd>{user.fullName ?? '—'}</dd>
           <dt>{t('profile.role')}</dt>
-          <dd>{user.role}</dd>
+          <dd>{t(`fix.roles.${user.role}`)}</dd>
           <dt>{t('profile.mfaStatus')}</dt>
           <dd>
             <span className={`badge ${user.mfaEnabled ? 'badge-green' : 'badge-gray'}`}>
@@ -47,6 +48,7 @@ export default function ProfilePage() {
           </dd>
         </dl>
       </div>
+      <SecurityCard />
     </div>
   );
 }

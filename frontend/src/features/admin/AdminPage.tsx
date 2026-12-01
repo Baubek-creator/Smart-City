@@ -97,6 +97,16 @@ export default function AdminPage() {
                             ? t('fix.disable')
                             : t('fix.enable')}
                       </button>
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          confirming === 'ses' + u.id
+                            ? run(() => apiClient.delete(`/admin/users/${u.id}/sessions`))
+                            : setConfirming('ses' + u.id)
+                        }
+                      >
+                        {confirming === 'ses' + u.id ? t('fix.confirm') : t('security.endAll')}
+                      </button>
                       {u.role !== 'CITIZEN' && (
                         <button
                           disabled={busy}

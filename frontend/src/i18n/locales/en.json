@@ -123,7 +123,7 @@
       "passwordRequired": "Password is required.",
       "registrationFailed": "Could not create your account. The email or phone number may already be registered.",
       "fullNameRequired": "Enter your full name.",
-      "passwordPolicy": "Password must be at least 10 characters and include an upper-case letter, a lower-case letter, a digit, and a special character.",
+      "passwordPolicy": "12 to 128 characters. A phrase of several words is fine. Common passwords are refused.",
       "passwordMismatch": "Passwords do not match.",
       "resetLinkInvalid": "This password reset link is invalid or has expired."
     },
@@ -438,5 +438,20 @@
       "INACTIVE": "Disabled",
       "PENDING_ACTIVATION": "Awaiting confirmation"
     }
+  },
+  "security": {
+    "title": "Security",
+    "current": "Current password",
+    "change": "Change password",
+    "passwordChanged": "Password changed, other sessions ended.",
+    "confirmTitle": "Actions that need your password",
+    "enableMfa": "Turn on two-factor protection",
+    "mfaOn": "Two-factor protection is on.",
+    "sessions": "Open sessions",
+    "end": "End",
+    "endAll": "End sessions",
+    "sessionEnded": "Session ended.",
+    "invitationHint": "The employee gets a link by mail and chooses the password.",
+    "devLink": "Development link (no mail needed)"
   }
 }

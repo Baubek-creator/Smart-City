@@ -28,8 +28,11 @@ export async function register(input: {
 }
 
 export async function logout(): Promise<void> {
-  await apiClient.post('/auth/logout');
-  setAccessToken(null);
+  try {
+    await apiClient.post('/auth/logout');
+  } finally {
+    setAccessToken(null);
+  }
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
@@ -40,9 +43,32 @@ export async function confirmPasswordReset(token: string, newPassword: string): 
   await apiClient.post('/auth/password-reset/confirm', { token, newPassword });
 }
 
-export async function enrollMfa(): Promise<{ secret: string; qrCodePngBase64: string }> {
-  const { data } = await apiClient.post<{ secret: string; qrCodePngBase64: string }>('/auth/mfa/enroll');
+export async function enrollMfa(password?: string): Promise<{ secret: string; qrCodePngBase64: string }> {
+  const { data } = await apiClient.post<{ secret: string; qrCodePngBase64: string }>(
+    '/auth/mfa/enroll',
+    password ? { password } : undefined,
+  );
   return data;
+}
+
+export interface SessionInfo {
+  id: string;
+  issuedAt: string;
+  expiresAt: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await apiClient.post('/auth/password', { currentPassword, newPassword });
+}
+
+export async function sessions(): Promise<SessionInfo[]> {
+  return (await apiClient.get<SessionInfo[]>('/auth/sessions')).data;
+}
+
+export async function revokeSession(id: string, password: string): Promise<void> {
+  await apiClient.post(`/auth/sessions/${id}/revoke`, { password });
 }
 
 export async function verifyMfa(code: string): Promise<{ accessToken: string }> {
