@@ -44,8 +44,14 @@ public class GetDatasetContentUseCase {
         datasetRepository.findBySlug(slug).orElseThrow(() -> new ResourceNotFoundException("Unknown dataset: " + slug));
 
         return switch (slug) {
-            case "complaints-by-district" -> getComplaintVolumeStatsUseCase.get().byDistrict();
-            case "complaints-by-category" -> getComplaintVolumeStatsUseCase.get().byCategory();
+            case "complaints-by-district" -> getComplaintVolumeStatsUseCase.get().byDistrict().stream()
+                    .filter(d -> d.count() >= 10)
+                    .map(d -> new kz.shymkent.smartcity.complaint.application.ComplaintVolumeStats.DistrictCount(
+                            d.districtId(), d.count() / 10 * 10)).toList();
+            case "complaints-by-category" -> getComplaintVolumeStatsUseCase.get().byCategory().stream()
+                    .filter(d -> d.count() >= 10)
+                    .map(d -> new kz.shymkent.smartcity.complaint.application.ComplaintVolumeStats.CategoryCount(
+                            d.categoryId(), d.count() / 10 * 10)).toList();
             case "department-performance" -> getComplaintVolumeStatsUseCase.get().resolutionByDepartment();
             case "city-districts" -> districtsAsGeoJson();
             case "municipal-fleet" -> fleetByType();

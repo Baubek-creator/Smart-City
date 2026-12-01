@@ -34,16 +34,20 @@ import java.util.UUID;
 public class DevStaffAccountSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DevStaffAccountSeeder.class);
-    private static final String DEMO_PASSWORD = "Passw0rd!2026";
     private static final String ADMIN_EMAIL = "admin@smartshymkent.kz";
 
     private final UserRepository userRepository;
     private final StaffProfileRepository staffProfileRepository;
     private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
+    private final String password;
 
     public DevStaffAccountSeeder(UserRepository userRepository, StaffProfileRepository staffProfileRepository,
-                                  DepartmentRepository departmentRepository, PasswordEncoder passwordEncoder) {
+                                  DepartmentRepository departmentRepository, PasswordEncoder passwordEncoder,
+                                  @org.springframework.beans.factory.annotation.Value("${app.dev.staff-password:}") String configured) {
+        boolean generated = configured.isBlank();
+        this.password = generated ? "Dev-" + UUID.randomUUID() + "-A1" : configured;
+        if (generated) log.warn("DEV_STAFF_PASSWORD is not set. Password for demo accounts created now: {}", password);
         this.userRepository = userRepository;
         this.staffProfileRepository = staffProfileRepository;
         this.departmentRepository = departmentRepository;
@@ -53,10 +57,6 @@ public class DevStaffAccountSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.existsByEmail(ADMIN_EMAIL)) {
-            log.info("Demo staff accounts already exist -- skipping seed.");
-            return;
-        }
 
         UUID roadsDept = departmentRepository.findByCode("ROADS").map(Department::getId).orElse(null);
         UUID utilitiesDept = departmentRepository.findByCode("UTILITIES").map(Department::getId).orElse(null);
@@ -69,11 +69,17 @@ public class DevStaffAccountSeeder implements CommandLineRunner {
         seedStaff("gis.analyst@smartshymkent.kz", Role.GIS_ANALYST, "GIS Analyst", null, "GIS Analyst");
         seedStaff("kb.curator@smartshymkent.kz", Role.KNOWLEDGE_CURATOR, "Knowledge Curator", null, "Knowledge Curator");
 
-        log.info("Seeded 7 demo staff accounts, password '{}' for all. Each still needs MFA enrollment on first login.", DEMO_PASSWORD);
+        for (String code : new String[]{"UTILITIES", "LANDSCAPING", "EDUCATION"}) {
+            UUID department = departmentRepository.findByCode(code).map(Department::getId).orElse(null);
+            String prefix = code.toLowerCase(java.util.Locale.ROOT);
+            seedStaff(prefix + ".head@smartshymkent.kz", Role.DEPARTMENT_HEAD, code + " Head", department, "Department Head");
+            seedStaff(prefix + ".staff@smartshymkent.kz", Role.DEPARTMENT_STAFF, code + " Staff", department, "Staff");
+        }
     }
 
     private void seedStaff(String email, Role role, String fullName, UUID departmentId, String position) {
-        User user = new User(email, null, passwordEncoder.encode(DEMO_PASSWORD), UserType.STAFF, role);
+        if (userRepository.existsByEmail(email)) return;
+        User user = new User(email, null, passwordEncoder.encode(password), UserType.STAFF, role);
         user.activate();
         userRepository.save(user);
         staffProfileRepository.save(new StaffProfile(user, fullName, departmentId, position, null));

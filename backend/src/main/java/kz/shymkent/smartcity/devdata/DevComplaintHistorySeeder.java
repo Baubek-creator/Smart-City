@@ -80,7 +80,7 @@ public class DevComplaintHistorySeeder implements CommandLineRunner {
 
         for (int i = 0; i < COMPLAINT_COUNT; i++) {
             Category category = categories.get(random.nextInt(categories.size()));
-            District district = districts.get(random.nextInt(districts.size()));
+            random.nextInt(districts.size()); // keeps the seeded sequence stable
             int daysAgo = random.nextInt(180);
             Instant createdAt = now.minus(daysAgo, ChronoUnit.DAYS).minusSeconds(random.nextInt(86_400));
             String status = statusFor(daysAgo, random);
@@ -93,6 +93,9 @@ public class DevComplaintHistorySeeder implements CommandLineRunner {
 
             double lat = MIN_LAT + random.nextDouble() * (MAX_LAT - MIN_LAT);
             double lng = MIN_LNG + random.nextDouble() * (MAX_LNG - MIN_LNG);
+            var located = jdbcTemplate.queryForList("select id from org.districts where ST_Covers(boundary, ST_SetSRID(ST_MakePoint(?, ?), 4326))",
+                    UUID.class, lng, lat);
+            UUID districtId = located.isEmpty() ? null : located.getFirst();
             UUID complaintId = UUID.randomUUID();
             String referenceNumber = "CMP-DEMO-" + String.format("%06d", i + 1);
 
@@ -102,8 +105,15 @@ public class DevComplaintHistorySeeder implements CommandLineRunner {
                             + "created_at, updated_at) "
                             + "values (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?, ?)",
                     complaintId, referenceNumber, UUID.randomUUID().toString(), category.getId(),
-                    category.getDefaultDepartmentId(), district.getId(), titleFor(category, i), descriptionFor(category),
+                    category.getDefaultDepartmentId(), districtId, titleFor(category, i), descriptionFor(category),
                     status, lng, lat, Timestamp.from(createdAt), Timestamp.from(updatedAt));
+
+            jdbcTemplate.update("update complaint.complaints c set sla_due_at = created_at + p.resolution_hours * interval '1 hour' "
+                    + "from org.sla_policies p where p.category_id = c.category_id and c.id = ?", complaintId);
+            if (status.equals("SUBMITTED") || status.equals("UNDER_REVIEW")) {
+                jdbcTemplate.update("insert into task.tasks (complaint_id, title, description, department_id, sla_due_at) "
+                        + "select id, title, description, department_id, sla_due_at from complaint.complaints where id = ?", complaintId);
+            }
 
             if (!status.equals("SUBMITTED")) {
                 jdbcTemplate.update(
@@ -121,28 +131,28 @@ public class DevComplaintHistorySeeder implements CommandLineRunner {
             String[] settled = {"RESOLVED", "RESOLVED", "RESOLVED", "CLOSED", "REJECTED"};
             return settled[random.nextInt(settled.length)];
         }
-        String[] recent = {"SUBMITTED", "UNDER_REVIEW", "ASSIGNED", "IN_PROGRESS", "RESOLVED"};
+        String[] recent = {"SUBMITTED", "UNDER_REVIEW", "RESOLVED"};
         return recent[random.nextInt(recent.length)];
     }
 
     private String titleFor(Category category, int index) {
         String label = switch (category.getCode()) {
-            case "ROAD_SURFACE" -> "Pothole reported";
-            case "STREET_LIGHTING" -> "Street light outage";
-            case "WASTE_COLLECTION" -> "Missed waste collection";
-            case "WATER_SUPPLY" -> "Water supply issue";
-            default -> "Demo complaint";
+            case "ROAD_SURFACE" -> "Яма на дороге";
+            case "STREET_LIGHTING" -> "Не горит фонарь";
+            case "WASTE_COLLECTION" -> "Не вывезен мусор";
+            case "WATER_SUPPLY" -> "Нет воды";
+            default -> "Вопрос по образованию";
         };
-        return label + " (demo #" + (index + 1) + ")";
+        return label + " (демо №" + (index + 1) + ")";
     }
 
     private String descriptionFor(Category category) {
         return switch (category.getCode()) {
-            case "ROAD_SURFACE" -> "Synthetic demo data: a pothole was reported on a local road.";
-            case "STREET_LIGHTING" -> "Synthetic demo data: a street light is not working.";
-            case "WASTE_COLLECTION" -> "Synthetic demo data: scheduled waste collection was missed.";
-            case "WATER_SUPPLY" -> "Synthetic demo data: a water supply interruption was reported.";
-            default -> "Synthetic demo data for dashboard/forecast/map demonstration purposes.";
+            case "ROAD_SURFACE" -> "Демонстрационные данные: яма на проезжей части.";
+            case "STREET_LIGHTING" -> "Демонстрационные данные: не работает уличное освещение.";
+            case "WASTE_COLLECTION" -> "Демонстрационные данные: пропущен вывоз мусора.";
+            case "WATER_SUPPLY" -> "Демонстрационные данные: перебой с водоснабжением.";
+            default -> "Демонстрационные данные для панели, карты и прогноза.";
         };
     }
 }

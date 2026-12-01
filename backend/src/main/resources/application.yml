@@ -50,6 +50,10 @@ server:
     include-binding-errors: never
 
 management:
+  # Mail sits in the outbox until SMTP is back, so an outage must not take the portal down.
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
@@ -100,6 +104,10 @@ app:
     email-verification-required: ${EMAIL_VERIFICATION_REQUIRED:false}
     from: ${MAIL_FROM:no-reply@example.invalid}
     public-url: ${PUBLIC_URL:http://localhost:5173}
+  fleet:
+    retention-days: ${FLEET_RETENTION_DAYS:0}
+  dev:
+    staff-password: ${DEV_STAFF_PASSWORD:}
   sla:
     default-hours: ${SLA_DEFAULT_HOURS:72}
     cron: ${SLA_SCAN_CRON:0 0 * * * *}

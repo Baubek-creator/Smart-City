@@ -49,9 +49,28 @@ public class SmtpNotificationListener {
     }
     @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
     public void onStatus(ComplaintStatusChangedEvent event) {
-        if (event.citizenId()==null) return;
-        users.findById(event.citizenId()).ifPresent(user -> enqueue(user.getEmail(),
-                "Smart Shymkent — Complaint status", 10080,
-                "Complaint " + event.referenceNumber() + " status: " + event.toStatus()));
+        toResident(event.citizenId(), l -> MailTexts.status(l, event.referenceNumber(), event.toStatus()));
+    }
+    @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
+    public void onComplaint(kz.shymkent.smartcity.complaint.domain.event.ComplaintCreatedEvent event) {
+        toResident(event.citizenId(), l -> MailTexts.received(l, event.referenceNumber(), event.slaDueAt()));
+    }
+    @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
+    public void onAppointment(kz.shymkent.smartcity.appointment.application.AppointmentBookedEvent event) {
+        toResident(event.citizenId(), l -> MailTexts.booked(l, event.referenceCode(), event.startsAt()));
+    }
+    @TransactionalEventListener(phase=TransactionPhase.BEFORE_COMMIT)
+    public void onTask(kz.shymkent.smartcity.task.application.TaskAssignedEvent event) {
+        users.findById(event.assigneeId()).ifPresent(user -> {
+            var text = MailTexts.assigned(user.getPreferredLanguage(), event.title(), event.dueAt());
+            enqueue(user.getEmail(), text.subject(), 10080, text.body());
+        });
+    }
+    private void toResident(java.util.UUID id, java.util.function.Function<String, MailTexts.Text> text) {
+        if (id == null) return;
+        users.findById(id).ifPresent(user -> {
+            var mail = text.apply(user.getPreferredLanguage());
+            enqueue(user.getEmail(), mail.subject(), 10080, mail.body());
+        });
     }
 }
