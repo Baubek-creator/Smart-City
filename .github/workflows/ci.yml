@@ -129,6 +129,8 @@ jobs:
       DB_PASSWORD: ci_test_password
       DB_APP_PASSWORD: ci_test_app_password
       DEV_STAFF_PASSWORD: Ci-demo-staff-2026
+      APP_RATE_LIMIT_REGISTER: 60
+      APP_RATE_LIMIT_LOGIN: 60
     steps:
       - uses: actions/checkout@v4
 

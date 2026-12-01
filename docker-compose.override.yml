@@ -11,6 +11,9 @@ services:
       - "127.0.0.1:${BACKEND_EXPOSED_PORT:-8080}:8080"  # call the API directly, bypassing NGINX, while developing
     environment:
       SPRING_PROFILES_ACTIVE: dev
+      # Empty keeps the defaults. CI raises them because a whole suite shares one address.
+      APP_RATE_LIMIT_REGISTER: ${APP_RATE_LIMIT_REGISTER:-}
+      APP_RATE_LIMIT_LOGIN: ${APP_RATE_LIMIT_LOGIN:-}
 
   frontend:
     build:
