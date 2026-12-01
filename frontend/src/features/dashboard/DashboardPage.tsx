@@ -36,8 +36,12 @@ export default function DashboardPage() {
         setCategoryNames(
           Object.fromEntries(cats.map((c) => [c.id, referenceDataApi.categoryLabel(c.code, i18n.language)])),
         );
-        setDistrictNames(Object.fromEntries(dists.map((d) => [d.id, d.name])));
-        setDepartmentNames(Object.fromEntries(deps.map((d) => [d.id, d.name])));
+        setDistrictNames(
+          Object.fromEntries(dists.map((d) => [d.id, referenceDataApi.placeLabel(d, i18n.language)])),
+        );
+        setDepartmentNames(
+          Object.fromEntries(deps.map((d) => [d.id, referenceDataApi.placeLabel(d, i18n.language)])),
+        );
       })
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,6 +80,27 @@ export default function DashboardPage() {
     <div className="dashboard-page">
       <div className="page-header">
         <h1>{t('placeholders.dashboard')}</h1>
+      </div>
+
+      <div className="stat-grid section" data-testid="quality">
+        {(
+          [
+            ['fix.rejected', String(summary.rejectedComplaints)],
+            ['fix.overdue', String(summary.overdueTasks)],
+            ['fix.onTime', summary.onTimePercent == null ? '—' : `${Math.round(summary.onTimePercent)}%`],
+            [
+              'fix.rating',
+              summary.averageRating == null
+                ? '—'
+                : `${summary.averageRating.toFixed(1)} / 5 (${summary.ratedComplaints})`,
+            ],
+          ] as const
+        ).map(([key, value]) => (
+          <div className="stat-card" key={key}>
+            <div className="stat-value">{value}</div>
+            <div className="stat-label">{t(key)}</div>
+          </div>
+        ))}
       </div>
 
       <div className="stat-grid section">

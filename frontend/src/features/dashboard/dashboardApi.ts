@@ -6,6 +6,11 @@ export interface DashboardSummary {
   resolvedComplaints: number;
   totalTasks: number;
   openTasks: number;
+  rejectedComplaints: number;
+  overdueTasks: number;
+  onTimePercent: number | null;
+  averageRating: number | null;
+  ratedComplaints: number;
   complaintsByStatus: { status: string; count: number }[];
   complaintsByCategory: { categoryId: string; count: number }[];
   complaintsByDistrict: { districtId: string; count: number }[];

@@ -18,6 +18,9 @@ export interface AppointmentResponse {
   timeSlotId: string;
   status: AppointmentStatus;
   bookedAt: string;
+  serviceId: string;
+  startsAt: string;
+  endsAt: string;
   qrCodePngBase64: string | null;
 }
 
@@ -59,6 +62,13 @@ export async function mine(page = 0, size = 20): Promise<PageResponse<Appointmen
 
 export async function forSlot(timeSlotId: string): Promise<AppointmentResponse[]> {
   const { data } = await apiClient.get<AppointmentResponse[]>('/appointments', { params: { timeSlotId } });
+  return data;
+}
+
+export async function byReference(code: string): Promise<AppointmentResponse> {
+  const { data } = await apiClient.get<AppointmentResponse>(
+    `/appointments/by-reference/${encodeURIComponent(code)}`,
+  );
   return data;
 }
 

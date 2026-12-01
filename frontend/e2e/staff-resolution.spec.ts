@@ -15,6 +15,12 @@ function totp(secret: string) {
   return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1000000).padStart(6, '0');
 }
 
+function staffPassword() {
+  const value = process.env.TEST_DEV_STAFF_PASSWORD ?? process.env.DEV_STAFF_PASSWORD;
+  if (!value) throw new Error('Set DEV_STAFF_PASSWORD to the password of the demo staff accounts');
+  return value;
+}
+
 async function login(page: Page, email: string, password: string) {
   await page.goto('/auth/login');
   await page.locator('#email').fill(email);
@@ -23,7 +29,7 @@ async function login(page: Page, email: string, password: string) {
 }
 
 test('resident sees the department resolution and can rate it', async ({ page, browser, request }) => {
-  test.setTimeout(90000);
+  test.setTimeout(150000);
   const email = randomUUID() + '@example.test';
   const password = 'Synthetic-Registration2!';
   const registration = await request.post('/api/auth/register', {
@@ -46,11 +52,7 @@ test('resident sees the department resolution and can rate it', async ({ page, b
   await expect(page.locator('.stat-value')).toContainText('CMP-');
   const staff = await browser.newPage({ baseURL: 'http://127.0.0.1:15173' });
   try {
-    await login(
-      staff,
-      'utilities.staff@smartshymkent.kz',
-      process.env.TEST_DEV_STAFF_PASSWORD ?? 'Passw0rd!2026',
-    );
+    await login(staff, 'utilities.staff@smartshymkent.kz', staffPassword());
     let secret = process.env.TEST_UTILITIES_TOTP_SECRET;
     if (!secret) {
       await expect(staff).toHaveURL(/mfa-setup$/);
@@ -63,7 +65,7 @@ test('resident sees the department resolution and can rate it', async ({ page, b
     await expect(staff).toHaveURL(/\/staff$/);
     await staff.goto('/staff/complaints');
     await staff.getByRole('cell', { name: title, exact: true }).click();
-    const detail = staff.locator('td[colspan]');
+    const detail = staff.getByTestId('status-form');
     for (const [status, note] of [
       ['IN_PROGRESS', 'Inspection underway'],
       ['RESOLVED', 'Water restored'],
@@ -89,11 +91,9 @@ test('resident sees the department resolution and can rate it', async ({ page, b
     await expect(own).toContainText('4/5');
     const again = await browser.newPage({ baseURL: 'http://127.0.0.1:15173' });
     try {
-      await login(
-        again,
-        'utilities.staff@smartshymkent.kz',
-        process.env.TEST_DEV_STAFF_PASSWORD ?? 'Passw0rd!2026',
-      );
+      await login(again, 'utilities.staff@smartshymkent.kz', staffPassword());
+      // Every one-time code works once, so wait for the next 30-second step.
+      await again.waitForTimeout(30500 - (Date.now() % 30000));
       await again.locator('main input[placeholder="123456"]').fill(totp(secret));
       await again.locator('main button').last().click();
       await expect(again).toHaveURL(/\/staff$/);

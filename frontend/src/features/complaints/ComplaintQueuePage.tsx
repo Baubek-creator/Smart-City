@@ -8,8 +8,13 @@ import { useAuth } from '../auth/authState';
 import {
   complaintStatusBadge,
   complaintStatusLabel,
+  urgencyBadge,
+  urgencyLabel,
   COMPLAINT_STATUS_OPTIONS,
 } from '../../shared/statusLabels';
+import AttachmentPreview from './AttachmentPreview';
+import SimpleMap from '../../components/SimpleMap';
+import { errorMessage } from '../../api/errors';
 import Spinner from '../../components/Spinner';
 import { Inbox } from 'lucide-react';
 
@@ -35,14 +40,18 @@ export default function ComplaintQueuePage() {
   const [newStatus, setNewStatus] = useState('');
   const [note, setNote] = useState('');
   const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [target, setTarget] = useState('');
+  const canReassign = user?.role === 'DEPARTMENT_HEAD' || user?.role === 'SYSTEM_ADMINISTRATOR';
+  const canUpdate = canReassign || user?.role === 'DEPARTMENT_STAFF';
 
   useEffect(() => {
-    if (isCitywide)
+    if (isCitywide || canReassign)
       referenceDataApi
         .getDepartments()
         .then(setDepartments)
         .catch(() => setDepartments([]));
-  }, [isCitywide]);
+  }, [isCitywide, canReassign]);
 
   function load() {
     setLoading(true);
@@ -57,6 +66,7 @@ export default function ComplaintQueuePage() {
         setItems(res.items);
         setTotalPages(res.totalPages);
       })
+      .catch((err) => setError(errorMessage(err, t('fix.loadFailed'))))
       .finally(() => setLoading(false));
   }
 
@@ -70,20 +80,48 @@ export default function ComplaintQueuePage() {
     }
     setExpandedId(id);
     setDetail(null);
-    const d = await complaintsApi.getById(id);
-    setDetail(d);
-    setNewStatus(d.status);
+    setError(null);
+    setTarget('');
     setNote('');
+    try {
+      const d = await complaintsApi.getById(id);
+      setDetail(d);
+      setNewStatus(d.allowedStatuses[0] ?? '');
+    } catch (err) {
+      setError(errorMessage(err, t('fix.loadFailed')));
+      setExpandedId(null);
+    }
   }
 
   async function submitStatus() {
     if (!detail || !newStatus) return;
     setUpdating(true);
+    setError(null);
     try {
       await complaintsApi.updateStatus(detail.id, newStatus as ComplaintDetail['status'], note || undefined);
       const refreshed = await complaintsApi.getById(detail.id);
       setDetail(refreshed);
+      setNewStatus(refreshed.allowedStatuses[0] ?? '');
+      setNote('');
       load();
+    } catch (err) {
+      setError(errorMessage(err, t('fix.saveFailed')));
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  async function submitReassign() {
+    if (!detail || !target) return;
+    setUpdating(true);
+    setError(null);
+    try {
+      await complaintsApi.reassign(detail.id, target, note || undefined);
+      setExpandedId(null);
+      setDetail(null);
+      load();
+    } catch (err) {
+      setError(errorMessage(err, t('fix.saveFailed')));
     } finally {
       setUpdating(false);
     }
@@ -121,14 +159,15 @@ export default function ComplaintQueuePage() {
             <option value="">{t('dashboard.allDepartments')}</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name}
+                {referenceDataApi.placeLabel(d, i18n.language)}
               </option>
             ))}
           </select>
         )}
       </div>
 
-      {loading ? (
+      {error && <p role="alert">{error}</p>}
+      {loading && items.length === 0 ? (
         <p className="hint">{t('common.loading')}</p>
       ) : items.length === 0 ? (
         <div className="empty-state">
@@ -157,7 +196,15 @@ export default function ComplaintQueuePage() {
                         {complaintStatusLabel(c.status, i18n.language)}
                       </span>
                     </td>
-                    <td>{new Date(c.createdAt).toLocaleDateString(i18n.language)}</td>
+                    <td>
+                      {new Date(c.createdAt).toLocaleDateString(i18n.language)}{' '}
+                      {c.urgency && (c.urgency === 'HIGH' || c.urgency === 'CRITICAL') && (
+                        <span className={`badge ${urgencyBadge(c.urgency)}`}>
+                          {urgencyLabel(c.urgency, i18n.language)}
+                        </span>
+                      )}{' '}
+                      {c.possibleDuplicate && <span className="badge badge-gray">{t('fix.duplicate')}</span>}
+                    </td>
                   </tr>
                   {expandedId === c.id && (
                     <tr>
@@ -168,39 +215,126 @@ export default function ComplaintQueuePage() {
                           <div>
                             <p>{detail.description}</p>
                             {detail.addressText && <p className="hint">{detail.addressText}</p>}
-                            <div className="card" style={{ marginTop: '0.5rem' }}>
-                              <strong>{t('complaints.queue.updateStatus')}</strong>
+                            {detail.slaDueAt && (
+                              <p className="hint">
+                                {t('tasks.slaDueAt')}:{' '}
+                                {new Date(detail.slaDueAt).toLocaleString(i18n.language)}
+                              </p>
+                            )}
+                            {detail.duplicateOfReference && (
+                              <p className="hint">
+                                {t('fix.duplicate')}: {detail.duplicateOfReference}
+                              </p>
+                            )}
+                            {detail.urgency && (
+                              <p className="hint">
+                                {t('complaints.submit.aiSuggestionLabel')}:{' '}
+                                {urgencyLabel(detail.urgency, i18n.language)}. {detail.aiRationale}
+                              </p>
+                            )}
+                            {detail.attachments.length > 0 && (
                               <div
+                                data-testid="attachments"
                                 style={{
                                   display: 'flex',
-                                  gap: '0.5rem',
-                                  alignItems: 'center',
-                                  margin: '0.5rem 0',
+                                  gap: '0.75rem',
                                   flexWrap: 'wrap',
+                                  margin: '0.5rem 0',
                                 }}
                               >
-                                <select
-                                  value={newStatus}
-                                  onChange={(e) => setNewStatus(e.target.value)}
-                                  style={{ margin: 0, maxWidth: 200 }}
-                                >
-                                  {COMPLAINT_STATUS_OPTIONS.map((s) => (
-                                    <option key={s} value={s}>
-                                      {complaintStatusLabel(s, i18n.language)}
-                                    </option>
-                                  ))}
-                                </select>
-                                <input
-                                  value={note}
-                                  onChange={(e) => setNote(e.target.value)}
-                                  placeholder={t('complaints.queue.notePlaceholder')}
-                                  style={{ margin: 0, maxWidth: 280 }}
-                                />
-                                <button type="button" onClick={submitStatus} disabled={updating}>
-                                  {t('complaints.queue.updateCta')}
-                                </button>
+                                {detail.attachments.map((file) => (
+                                  <AttachmentPreview key={file.id} file={file} />
+                                ))}
                               </div>
-                            </div>
+                            )}
+                            {detail.latitude != null && detail.longitude != null && (
+                              <SimpleMap
+                                height={240}
+                                points={[
+                                  {
+                                    id: detail.id,
+                                    lat: detail.latitude,
+                                    lng: detail.longitude,
+                                    label: detail.referenceNumber,
+                                    dotClass: 'dot-red',
+                                  },
+                                ]}
+                              />
+                            )}
+                            {canUpdate && detail.allowedStatuses.length > 0 && (
+                              <div className="card" data-testid="status-form" style={{ marginTop: '0.5rem' }}>
+                                <strong>{t('complaints.queue.updateStatus')}</strong>
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    gap: '0.5rem',
+                                    alignItems: 'center',
+                                    margin: '0.5rem 0',
+                                    flexWrap: 'wrap',
+                                  }}
+                                >
+                                  <select
+                                    value={newStatus}
+                                    onChange={(e) => setNewStatus(e.target.value)}
+                                    style={{ margin: 0, maxWidth: 200 }}
+                                  >
+                                    {detail.allowedStatuses.map((s) => (
+                                      <option key={s} value={s}>
+                                        {complaintStatusLabel(s, i18n.language)}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <input
+                                    value={note}
+                                    onChange={(e) => setNote(e.target.value)}
+                                    placeholder={t('complaints.queue.notePlaceholder')}
+                                    style={{ margin: 0, maxWidth: 280 }}
+                                  />
+                                  <button type="button" onClick={submitStatus} disabled={updating}>
+                                    {t('complaints.queue.updateCta')}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                            {canReassign && !['RESOLVED', 'REJECTED', 'CLOSED'].includes(detail.status) && (
+                              <div
+                                className="card"
+                                data-testid="reassign-form"
+                                style={{ marginTop: '0.5rem' }}
+                              >
+                                <strong>{t('fix.reassign')}</strong>
+                                <div
+                                  style={{
+                                    display: 'flex',
+                                    gap: '0.5rem',
+                                    margin: '0.5rem 0',
+                                    flexWrap: 'wrap',
+                                  }}
+                                >
+                                  <select
+                                    value={target}
+                                    onChange={(e) => setTarget(e.target.value)}
+                                    style={{ margin: 0, maxWidth: 260 }}
+                                  >
+                                    <option value="">{t('tasks.chooseDepartment')}</option>
+                                    {departments
+                                      .filter((d) => d.id !== detail.departmentId)
+                                      .map((d) => (
+                                        <option key={d.id} value={d.id}>
+                                          {referenceDataApi.placeLabel(d, i18n.language)}
+                                        </option>
+                                      ))}
+                                  </select>
+                                  <button
+                                    type="button"
+                                    onClick={submitReassign}
+                                    disabled={updating || !target}
+                                  >
+                                    {t('fix.reassign')}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                             {detail.history.length > 0 && (
                               <ul className="timeline" style={{ marginTop: '0.75rem' }}>
                                 {detail.history.map((h, idx) => (

@@ -1,6 +1,24 @@
 {
-  "schedule": {"title":"Resident appointments","help":"Select a service and date to open appointments from 09:00 to 17:00 Shymkent time. Select a time to see its bookings.","empty":"Your department has no appointment services yet.","date":"Appointment date","occupancy":"Booked / total places"},
-  "personnel": {"title":"Department staff","department":"Department","name":"Full name","password":"Password","role":"Role","staff":"Staff member","head":"Department head","order":"Appointment order number and date","add":"Create account","saved":"Account created","failed":"Check the form and your access."},
+  "schedule": {
+    "title": "Resident appointments",
+    "help": "Select a service and date to open appointments from 09:00 to 17:00 Shymkent time. Select a time to see its bookings.",
+    "empty": "Your department has no appointment services yet.",
+    "date": "Appointment date",
+    "occupancy": "Booked / total places"
+  },
+  "personnel": {
+    "title": "Department staff",
+    "department": "Department",
+    "name": "Full name",
+    "password": "Password",
+    "role": "Role",
+    "staff": "Staff member",
+    "head": "Department head",
+    "order": "Appointment order number and date",
+    "add": "Create account",
+    "saved": "Account created",
+    "failed": "Check the form and your access."
+  },
   "app": {
     "name": "Smart Shymkent",
     "footer": "Smart Shymkent — a municipal services platform for the city of Shymkent."
@@ -374,5 +392,51 @@
     "status": "Status",
     "speed": "Speed",
     "updatedAt": "Last update"
+  },
+  "fix": {
+    "badCoordinates": "Check the coordinates: two numbers are required.",
+    "pickHint": "Click the map to mark the place.",
+    "photoAlt": "Photo attached to the complaint",
+    "download": "Download",
+    "duplicate": "Possible duplicate",
+    "reassign": "Transfer to department",
+    "loadFailed": "Could not load the data.",
+    "saveFailed": "Could not save the change.",
+    "myAppointments": "My appointments",
+    "noAppointments": "No appointments yet.",
+    "cancelAppointment": "Cancel appointment",
+    "confirmCancel": "Yes, cancel",
+    "keep": "Keep",
+    "codeLabel": "Appointment code from the QR",
+    "find": "Find",
+    "rejected": "Rejected",
+    "overdue": "Overdue tasks",
+    "onTime": "Resolved on time",
+    "rating": "Resident rating",
+    "adminOnly": "Administrators only.",
+    "accounts": "Accounts",
+    "audit": "Audit log",
+    "action": "Action",
+    "object": "Object",
+    "time": "Time",
+    "confirm": "Confirm",
+    "disable": "Disable",
+    "enable": "Enable",
+    "resetMfa": "Reset MFA",
+    "noWorkspace": "This version has no screens for your role.",
+    "roles": {
+      "CITIZEN": "Resident",
+      "DEPARTMENT_STAFF": "Department staff",
+      "DEPARTMENT_HEAD": "Department head",
+      "CITY_EXECUTIVE": "City executive",
+      "SYSTEM_ADMINISTRATOR": "Administrator",
+      "GIS_ANALYST": "GIS analyst",
+      "KNOWLEDGE_CURATOR": "Knowledge curator"
+    },
+    "userStatus": {
+      "ACTIVE": "Active",
+      "INACTIVE": "Disabled",
+      "PENDING_ACTIVATION": "Awaiting confirmation"
+    }
   }
 }

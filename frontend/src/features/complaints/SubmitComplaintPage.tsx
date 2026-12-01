@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/authState';
@@ -6,6 +6,7 @@ import * as complaintsApi from './complaintsApi';
 import type { SubmitComplaintResult } from './complaintsApi';
 import * as referenceDataApi from '../referencedata/referenceDataApi';
 import type { Category, District } from '../referencedata/referenceDataApi';
+import SimpleMap from '../../components/SimpleMap';
 import { urgencyBadge, urgencyLabel } from '../../shared/statusLabels';
 
 /**
@@ -62,6 +63,15 @@ export default function SubmitComplaintPage() {
     );
   }
 
+  const latitude = Number(lat.replace(',', '.'));
+  const longitude = Number(lng.replace(',', '.'));
+  const hasPoint =
+    lat.trim() !== '' && lng.trim() !== '' && Number.isFinite(latitude) && Number.isFinite(longitude);
+  const points = useMemo(
+    () => (hasPoint ? [{ id: 'picked', lat: latitude, lng: longitude, label: '', dotClass: 'dot-red' }] : []),
+    [hasPoint, latitude, longitude],
+  );
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (checkingSession) return;
@@ -71,14 +81,18 @@ export default function SubmitComplaintPage() {
       setError(t('complaints.submit.errors.required'));
       return;
     }
+    if ((lat.trim() || lng.trim()) && !hasPoint) {
+      setError(t('fix.badCoordinates'));
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await complaintsApi.submit({
         categoryCode: categoryCode || undefined,
         title: title.trim(),
         description: description.trim(),
-        latitude: lat ? Number(lat) : undefined,
-        longitude: lng ? Number(lng) : undefined,
+        latitude: hasPoint ? latitude : undefined,
+        longitude: hasPoint ? longitude : undefined,
         addressText: addressText.trim() || undefined,
         districtId: districtId || undefined,
       });
@@ -212,7 +226,7 @@ export default function SubmitComplaintPage() {
             <option value="">{t('complaints.fields.districtNone')}</option>
             {districts.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name}
+                {referenceDataApi.placeLabel(d, i18n.language)}
               </option>
             ))}
           </select>
@@ -221,6 +235,15 @@ export default function SubmitComplaintPage() {
           <input id="address" value={addressText} onChange={(e) => setAddressText(e.target.value)} />
 
           <label>{t('complaints.fields.location')}</label>
+          <p className="hint">{t('fix.pickHint')}</p>
+          <SimpleMap
+            points={points}
+            height={280}
+            onPick={(a, b) => {
+              setLat(a.toFixed(6));
+              setLng(b.toFixed(6));
+            }}
+          />
           <div style={{ display: 'flex', gap: '0.5rem', maxWidth: 360, marginBottom: '0.5rem' }}>
             <input
               placeholder={t('complaints.fields.latitude')}

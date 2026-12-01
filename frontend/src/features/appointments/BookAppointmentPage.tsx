@@ -87,7 +87,8 @@ export default function BookAppointmentPage() {
           <option value="">{t('appointments.book.chooseService')}</option>
           {services.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name} ({s.durationMinutes} {t('appointments.book.minutes')})
+              {referenceDataApi.placeLabel(s, i18n.language)} ({s.durationMinutes}{' '}
+              {t('appointments.book.minutes')})
             </option>
           ))}
         </select>

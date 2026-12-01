@@ -22,6 +22,7 @@ interface Props {
   height?: number;
   onViewport?: (bounds: string) => void;
   onPointClick?: (id: string) => void;
+  onPick?: (lat: number, lng: number) => void;
   selectedId?: string | null;
 }
 
@@ -95,6 +96,7 @@ export default function SimpleMap({
   polygons = [],
   height = 480,
   onPointClick,
+  onPick,
   onViewport,
   selectedId = null,
 }: Props) {
@@ -111,6 +113,8 @@ export default function SimpleMap({
   const fittedKeyRef = useRef('');
   const onClickRef = useRef(onPointClick);
   onClickRef.current = onPointClick;
+  const onPickRef = useRef(onPick);
+  onPickRef.current = onPick;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -122,6 +126,7 @@ export default function SimpleMap({
       scrollWheelZoom: true,
     });
     mapRef.current = map;
+    map.on('click', (event) => onPickRef.current?.(event.latlng.lat, event.latlng.lng));
     dataRef.current = L.layerGroup().addTo(map);
     L.control.scale({ imperial: false }).addTo(map);
 

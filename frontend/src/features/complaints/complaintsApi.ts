@@ -40,6 +40,9 @@ export interface ComplaintSummary {
   rating: number | null;
   createdAt: string;
   updatedAt: string;
+  slaDueAt: string | null;
+  urgency: string | null;
+  possibleDuplicate: boolean;
 }
 
 export interface ComplaintDetail {
@@ -67,6 +70,12 @@ export interface ComplaintDetail {
     changedAt: string;
   }[];
   attachments: { id: string; fileName: string; contentType: string; sizeBytes: number; createdAt: string }[];
+  allowedStatuses: ComplaintStatus[];
+  slaDueAt: string | null;
+  urgency: string | null;
+  aiConfidence: number | null;
+  aiRationale: string | null;
+  duplicateOfReference: string | null;
 }
 
 export interface PageResponse<T> {
@@ -121,6 +130,15 @@ export async function getById(id: string): Promise<ComplaintDetail> {
 
 export async function updateStatus(id: string, status: ComplaintStatus, note?: string): Promise<void> {
   await apiClient.patch(`/complaints/${id}/status`, { status, note });
+}
+
+export async function reassign(id: string, departmentId: string, note?: string): Promise<void> {
+  await apiClient.patch(`/complaints/${id}/reassign`, { departmentId, note });
+}
+
+export async function attachmentBlob(id: string): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(`/complaints/attachments/${id}`, { responseType: 'blob' });
+  return data;
 }
 
 export async function rate(id: string, rating: number, comment?: string): Promise<void> {

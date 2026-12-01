@@ -6,6 +6,7 @@ import * as referenceDataApi from '../referencedata/referenceDataApi';
 import type { MunicipalServiceOption } from '../referencedata/referenceDataApi';
 import * as appointmentsApi from './appointmentsApi';
 import type { SlotSummary, AppointmentResponse } from './appointmentsApi';
+import { errorMessage } from '../../api/errors';
 import { appointmentStatusBadge, appointmentStatusLabel } from '../../shared/statusLabels';
 
 export default function StaffAppointmentsPage() {
@@ -19,28 +20,37 @@ export default function StaffAppointmentsPage() {
   const [generateMessage, setGenerateMessage] = useState<string | null>(null);
   const [slots, setSlots] = useState<SlotSummary[]>([]);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [actionError, setActionError] = useState<string | null>(null);
   const [bookings, setBookings] = useState<AppointmentResponse[]>([]);
 
   useEffect(() => {
     referenceDataApi
       .getServices()
-      .then(rows => setServices(rows.filter(s => user?.role === 'SYSTEM_ADMINISTRATOR' || s.departmentId === user?.departmentId)))
+      .then((rows) =>
+        setServices(
+          rows.filter((s) => user?.role === 'SYSTEM_ADMINISTRATOR' || s.departmentId === user?.departmentId),
+        ),
+      )
       .catch(() => setServices([]));
   }, [user?.role, user?.departmentId]);
 
   function loadSlots(id: string) {
     if (!id) return;
     if (!day) return;
-    apiClient.get<SlotSummary[]>('/appointments/staff/slots', { params: {
-      serviceId: id, from: new Date(day + 'T00:00:00+05:00').toISOString(),
-      to: new Date(day + 'T23:59:59+05:00').toISOString()
-    } }).then(r => setSlots(r.data))
+    apiClient
+      .get<SlotSummary[]>('/appointments/staff/slots', {
+        params: {
+          serviceId: id,
+          from: new Date(day + 'T00:00:00+05:00').toISOString(),
+          to: new Date(day + 'T23:59:59+05:00').toISOString(),
+        },
+      })
+      .then((r) => setSlots(r.data))
       .catch(() => setSlots([]));
   }
 
   useEffect(() => {
-    setSelectedSlotId(null);
-    setBookings([]);
     loadSlots(serviceId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serviceId, day]);
@@ -78,17 +88,37 @@ export default function StaffAppointmentsPage() {
     setBookings(res);
   }
 
+  async function act(work: () => Promise<unknown>) {
+    setActionError(null);
+    try {
+      await work();
+      if (selectedSlotId) await viewBookings(selectedSlotId);
+    } catch (err) {
+      setActionError(errorMessage(err, t('fix.saveFailed')));
+    }
+  }
+
+  /** The QR holds the appointment code, and a scanner types it like a keyboard. */
+  async function findByCode() {
+    setActionError(null);
+    try {
+      const found = await appointmentsApi.byReference(code.trim());
+      setServiceId(found.serviceId);
+      setSelectedSlotId(found.timeSlotId);
+      setBookings([found]);
+    } catch (err) {
+      setActionError(errorMessage(err, t('fix.loadFailed')));
+    }
+  }
+
   async function checkIn(id: string) {
-    await appointmentsApi.checkIn(id);
-    if (selectedSlotId) viewBookings(selectedSlotId);
+    await act(() => appointmentsApi.checkIn(id));
   }
   async function complete(id: string) {
-    await appointmentsApi.complete(id);
-    if (selectedSlotId) viewBookings(selectedSlotId);
+    await act(() => appointmentsApi.complete(id));
   }
   async function noShow(id: string) {
-    await appointmentsApi.noShow(id);
-    if (selectedSlotId) viewBookings(selectedSlotId);
+    await act(() => appointmentsApi.noShow(id));
   }
 
   return (
@@ -97,14 +127,44 @@ export default function StaffAppointmentsPage() {
         <h1>{t('schedule.title')}</h1>
       </div>
 
+      {actionError && <p role="alert">{actionError}</p>}
+      <form
+        className="card section form-card"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void findByCode();
+        }}
+      >
+        <label htmlFor="appointment-code">{t('fix.codeLabel')}</label>
+        <input
+          id="appointment-code"
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+          placeholder="APT-2026-000001"
+        />
+        <div className="form-actions">
+          <button type="submit" disabled={!code.trim()}>
+            {t('fix.find')}
+          </button>
+        </div>
+      </form>
+
       <div className="card section form-card">
         <p>{t(services.length ? 'schedule.help' : 'schedule.empty')}</p>
         <label htmlFor="service">{t('appointments.book.serviceLabel')}</label>
-        <select id="service" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
+        <select
+          id="service"
+          value={serviceId}
+          onChange={(e) => {
+            setServiceId(e.target.value);
+            setSelectedSlotId(null);
+            setBookings([]);
+          }}
+        >
           <option value="">{t('appointments.book.chooseService')}</option>
           {services.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.name}
+              {referenceDataApi.placeLabel(s, i18n.language)}
             </option>
           ))}
         </select>
@@ -130,7 +190,17 @@ export default function StaffAppointmentsPage() {
               style={{ maxWidth: 120 }}
             />
             <div className="form-actions" style={{ justifyContent: 'flex-start' }}>
-              <button type="button" onClick={generate} disabled={generating || !day || capacity < 1 || capacity > 50 || new Date(day + 'T09:00:00+05:00') <= new Date()}>
+              <button
+                type="button"
+                onClick={generate}
+                disabled={
+                  generating ||
+                  !day ||
+                  capacity < 1 ||
+                  capacity > 50 ||
+                  new Date(day + 'T09:00:00+05:00') <= new Date()
+                }
+              >
                 {generating ? t('common.loading') : t('appointments.staff.generateCta')}
               </button>
             </div>

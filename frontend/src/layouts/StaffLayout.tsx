@@ -35,6 +35,8 @@ function initials(name?: string | null, email?: string | null): string {
 export default function StaffLayout() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
+  // These roles exist in the access model, but their screens are not part of this version.
+  const withoutWorkspace = user?.role === 'GIS_ANALYST' || user?.role === 'KNOWLEDGE_CURATOR';
 
   return (
     <div className="app-shell staff-shell">
@@ -45,7 +47,13 @@ export default function StaffLayout() {
         </div>
         <nav>
           {navItems.map((item) => {
-            if (item.to === '/staff/team' && user?.role !== 'SYSTEM_ADMINISTRATOR' && user?.role !== 'DEPARTMENT_HEAD') return null;
+            if (withoutWorkspace) return null;
+            if (
+              item.to === '/staff/team' &&
+              user?.role !== 'SYSTEM_ADMINISTRATOR' &&
+              user?.role !== 'DEPARTMENT_HEAD'
+            )
+              return null;
             if (item.to === '/staff/admin' && user?.role !== 'SYSTEM_ADMINISTRATOR') return null;
             const Icon = item.icon;
             return (
@@ -63,7 +71,7 @@ export default function StaffLayout() {
             <span className="header-user-avatar">{initials(user?.fullName, user?.email)}</span>
             <span className="header-user-name">{user?.fullName ?? user?.email}</span>
           </div>
-          <span className="role-badge">{user?.role}</span>
+          <span className="role-badge">{user && t(`fix.roles.${user.role}`)}</span>
           <LanguageSwitcher />
           <button type="button" className="btn-secondary btn-sm" onClick={() => logout()}>
             <LogOut size={14} />
@@ -71,7 +79,7 @@ export default function StaffLayout() {
           </button>
         </header>
         <main className="app-content">
-          <Outlet />
+          {withoutWorkspace ? <p className="card section">{t('fix.noWorkspace')}</p> : <Outlet />}
         </main>
       </div>
     </div>

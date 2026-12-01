@@ -27,6 +27,7 @@ const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage'));
 const TaskQueuePage = lazy(() => import('../features/tasks/TaskQueuePage'));
 const BookAppointmentPage = lazy(() => import('../features/appointments/BookAppointmentPage'));
 const StaffAppointmentsPage = lazy(() => import('../features/appointments/StaffAppointmentsPage'));
+const MyAppointmentsPage = lazy(() => import('../features/appointments/MyAppointmentsPage'));
 const FleetMapPage = lazy(() => import('../features/fleet/FleetMapPage'));
 const AdminPage = lazy(() => import('../features/admin/AdminPage'));
 const DepartmentStaffPage = lazy(() => import('../features/admin/DepartmentStaffPage'));
@@ -104,6 +105,14 @@ export default function AppRoutes() {
             element={
               <RequireAuth>
                 <BookAppointmentPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/appointments/mine"
+            element={
+              <RequireAuth>
+                <MyAppointmentsPage />
               </RequireAuth>
             }
           />

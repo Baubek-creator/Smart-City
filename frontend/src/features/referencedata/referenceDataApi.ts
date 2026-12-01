@@ -48,6 +48,24 @@ export async function getServices(): Promise<MunicipalServiceOption[]> {
   return data;
 }
 
+const PLACE_LABELS: Record<string, Record<string, string>> = {
+  ABAY: { kk: 'Абай ауданы', ru: 'Абайский район', en: 'Abay District' },
+  AL_FARABI: { kk: 'Әл-Фараби ауданы', ru: 'Аль-Фарабийский район', en: 'Al-Farabi District' },
+  ENBEKSHI: { kk: 'Еңбекші ауданы', ru: 'Енбекшинский район', en: 'Enbekshi District' },
+  KARATAU: { kk: 'Қаратау ауданы', ru: 'Каратауский район', en: 'Karatau District' },
+  TURAN: { kk: 'Тұран ауданы', ru: 'район Туран', en: 'Turan District' },
+  UTILITIES: { kk: 'ТКШ бөлімі', ru: 'Отдел ЖКХ', en: 'Housing & Utilities Department' },
+  ROADS: { kk: 'Жол және көлік бөлімі', ru: 'Отдел дорог и транспорта', en: 'Roads & Transport Department' },
+  LANDSCAPING: { kk: 'Абаттандыру бөлімі', ru: 'Отдел благоустройства', en: 'Urban Improvement Department' },
+  EDUCATION: { kk: 'Білім бөлімі', ru: 'Отдел образования', en: 'Education Department' },
+  DOC_INTAKE: { kk: 'Құжат қабылдау', ru: 'Приём документов', en: 'Document intake appointment' },
+};
+
+/** Districts, departments and services come from the server with a code and one name. */
+export function placeLabel(item: { code: string; name: string }, language: string): string {
+  return PLACE_LABELS[item.code]?.[language.split('-')[0] ?? ''] ?? item.name;
+}
+
 // Category codes have no server-side translation table in this pass (see CONTINUATION.md)
 // -- labels are resolved here, client-side, in all three supported languages.
 const CATEGORY_LABELS: Record<string, Record<string, string>> = {

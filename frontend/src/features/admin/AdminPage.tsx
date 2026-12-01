@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../api/client';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/authState';
 
 type UserRow = { id: string; email: string; role: string; status: string };
 type AuditRow = { id: string; action: string; target_type: string; occurred_at: string };
 export default function AdminPage() {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const [confirming, setConfirming] = useState('');
   const [rows, setRows] = useState<UserRow[]>([]);
   const [audit, setAudit] = useState<AuditRow[]>([]);
   const [error, setError] = useState('');
@@ -28,21 +31,24 @@ export default function AdminPage() {
         setAudit(a.data);
       })
       .catch(() => {
-        if (current) setError('Unable to load administration data');
+        if (current) setError(t('fix.loadFailed'));
       });
     return () => {
       current = false;
     };
-  }, [page, revision, user?.role]);
+  }, [page, revision, user?.role, t]);
   async function change(id: string, status: string) {
-    if (!window.confirm(`Change this account to ${status}?`)) return;
+    await run(() => apiClient.patch(`/admin/users/${id}/status`, { status }));
+  }
+  async function run(work: () => Promise<unknown>) {
     setBusy(true);
     setError('');
     try {
-      await apiClient.patch(`/admin/users/${id}/status`, { status });
+      await work();
+      setConfirming('');
       setRevision((v) => v + 1);
     } catch {
-      setError('Operation failed or access was denied');
+      setError(t('fix.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -50,38 +56,60 @@ export default function AdminPage() {
   if (user?.role !== 'SYSTEM_ADMINISTRATOR')
     return (
       <div className="card section">
-        <p>Administrator access required.</p>
+        <p>{t('fix.adminOnly')}</p>
       </div>
     );
   return (
     <div className="section">
-      <h1>Администрирование / Administration</h1>
+      <h1>{t('nav.admin')}</h1>
       {error && <p role="alert">{error}</p>}
       <div className="card section">
-        <h2>Учётные записи</h2>
+        <h2>{t('fix.accounts')}</h2>
         <table>
           <thead>
             <tr>
               <th>Email</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>{t('personnel.role')}</th>
+              <th>{t('complaints.mine.status')}</th>
+              <th>{t('fix.action')}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((u) => (
               <tr key={u.id}>
                 <td>{u.email}</td>
-                <td>{u.role}</td>
-                <td>{u.status}</td>
+                <td>{t(`fix.roles.${u.role}`)}</td>
+                <td>{t(`fix.userStatus.${u.status}`)}</td>
                 <td>
                   {u.id !== user.userId && (
-                    <button
-                      disabled={busy}
-                      onClick={() => change(u.id, u.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE')}
-                    >
-                      {u.status === 'ACTIVE' ? 'Disable' : 'Activate'}
-                    </button>
+                    <>
+                      <button
+                        disabled={busy}
+                        onClick={() =>
+                          confirming === u.id
+                            ? change(u.id, u.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE')
+                            : setConfirming(u.id)
+                        }
+                      >
+                        {confirming === u.id
+                          ? t('fix.confirm')
+                          : u.status === 'ACTIVE'
+                            ? t('fix.disable')
+                            : t('fix.enable')}
+                      </button>
+                      {u.role !== 'CITIZEN' && (
+                        <button
+                          disabled={busy}
+                          onClick={() =>
+                            confirming === 'mfa' + u.id
+                              ? run(() => apiClient.post(`/admin/users/${u.id}/reset-mfa`))
+                              : setConfirming('mfa' + u.id)
+                          }
+                        >
+                          {confirming === 'mfa' + u.id ? t('fix.confirm') : t('fix.resetMfa')}
+                        </button>
+                      )}
+                    </>
                   )}
                 </td>
               </tr>
@@ -101,13 +129,13 @@ export default function AdminPage() {
         )}
       </div>
       <div className="card section">
-        <h2>Журнал действий / Audit</h2>
+        <h2>{t('fix.audit')}</h2>
         <table>
           <thead>
             <tr>
-              <th>Action</th>
-              <th>Resource</th>
-              <th>Time</th>
+              <th>{t('fix.action')}</th>
+              <th>{t('fix.object')}</th>
+              <th>{t('fix.time')}</th>
             </tr>
           </thead>
           <tbody>
@@ -115,7 +143,7 @@ export default function AdminPage() {
               <tr key={a.id}>
                 <td>{a.action}</td>
                 <td>{a.target_type}</td>
-                <td>{a.occurred_at}</td>
+                <td>{new Date(a.occurred_at).toLocaleString(i18n.language)}</td>
               </tr>
             ))}
           </tbody>

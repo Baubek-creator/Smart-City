@@ -6,6 +6,7 @@ import * as referenceDataApi from '../referencedata/referenceDataApi';
 import type { Department } from '../referencedata/referenceDataApi';
 import { useAuth } from '../auth/authState';
 import { taskStatusBadge, taskStatusLabel, TASK_STATUS_OPTIONS } from '../../shared/statusLabels';
+import { errorMessage } from '../../api/errors';
 import Spinner from '../../components/Spinner';
 import { ClipboardX } from 'lucide-react';
 
@@ -38,6 +39,7 @@ export default function TaskQueuePage() {
   const [reason, setReason] = useState('');
   const [commentBody, setCommentBody] = useState('');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [showCreate, setShowCreate] = useState(false);
   const [createTitle, setCreateTitle] = useState('');
@@ -64,6 +66,7 @@ export default function TaskQueuePage() {
         setItems(res.items);
         setTotalPages(res.totalPages);
       })
+      .catch((err) => setError(errorMessage(err, t('fix.loadFailed'))))
       .finally(() => setLoading(false));
   }
 
@@ -79,14 +82,16 @@ export default function TaskQueuePage() {
     setDetail(null);
     const d = await tasksApi.getById(id);
     setDetail(d);
-    setNewStatus(d.status);
+    setNewStatus(d.allowedStatuses[0] ?? '');
     setReason('');
     setCommentBody('');
     setAssigneeId('');
     if (CAN_ASSIGN_ROLES.has(role)) {
       tasksApi
         .listStaff(d.departmentId)
-        .then(rows => setStaff(rows.filter(s => s.role === 'DEPARTMENT_STAFF' && s.userId !== user?.userId)))
+        .then((rows) =>
+          setStaff(rows.filter((s) => s.role === 'DEPARTMENT_STAFF' && s.userId !== user?.userId)),
+        )
         .catch(() => setStaff([]));
     }
   }
@@ -95,15 +100,19 @@ export default function TaskQueuePage() {
     if (!detail) return;
     const refreshed = await tasksApi.getById(detail.id);
     setDetail(refreshed);
+    setNewStatus(refreshed.allowedStatuses[0] ?? '');
   }
 
   async function submitAssign() {
     if (!detail || !assigneeId) return;
     setBusy(true);
+    setError(null);
     try {
       await tasksApi.assign(detail.id, assigneeId);
       await refreshDetail();
       load();
+    } catch (err) {
+      setError(errorMessage(err, t('fix.saveFailed')));
     } finally {
       setBusy(false);
     }
@@ -112,10 +121,13 @@ export default function TaskQueuePage() {
   async function submitStatus() {
     if (!detail || !newStatus) return;
     setBusy(true);
+    setError(null);
     try {
       await tasksApi.updateStatus(detail.id, newStatus as TaskDetail['status'], reason || undefined);
       await refreshDetail();
       load();
+    } catch (err) {
+      setError(errorMessage(err, t('fix.saveFailed')));
     } finally {
       setBusy(false);
     }
@@ -124,10 +136,13 @@ export default function TaskQueuePage() {
   async function submitComment() {
     if (!detail || !commentBody.trim()) return;
     setBusy(true);
+    setError(null);
     try {
       await tasksApi.addComment(detail.id, commentBody.trim(), true);
       setCommentBody('');
       await refreshDetail();
+    } catch (err) {
+      setError(errorMessage(err, t('fix.saveFailed')));
     } finally {
       setBusy(false);
     }
@@ -138,6 +153,7 @@ export default function TaskQueuePage() {
     const target = isCitywide ? createDepartmentId : user?.departmentId;
     if (!createTitle.trim() || !target) return;
     setBusy(true);
+    setError(null);
     try {
       await tasksApi.createManual(createTitle.trim(), createDescription.trim(), target);
       setCreateTitle('');
@@ -145,6 +161,8 @@ export default function TaskQueuePage() {
       setCreateDepartmentId('');
       setShowCreate(false);
       load();
+    } catch (err) {
+      setError(errorMessage(err, t('fix.saveFailed')));
     } finally {
       setBusy(false);
     }
@@ -187,15 +205,17 @@ export default function TaskQueuePage() {
           <select
             id="cdept"
             disabled={!isCitywide}
-            value={isCitywide ? createDepartmentId : user?.departmentId ?? ''}
+            value={isCitywide ? createDepartmentId : (user?.departmentId ?? '')}
             onChange={(e) => setCreateDepartmentId(e.target.value)}
           >
             <option value="">{t('tasks.chooseDepartment')}</option>
-            {departments.filter(d => isCitywide || d.id === user?.departmentId).map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
+            {departments
+              .filter((d) => isCitywide || d.id === user?.departmentId)
+              .map((d) => (
+                <option key={d.id} value={d.id}>
+                  {referenceDataApi.placeLabel(d, i18n.language)}
+                </option>
+              ))}
           </select>
           <div className="form-actions">
             <button type="submit" disabled={busy}>
@@ -231,13 +251,14 @@ export default function TaskQueuePage() {
             <option value="">{t('dashboard.allDepartments')}</option>
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
-                {d.name}
+                {referenceDataApi.placeLabel(d, i18n.language)}
               </option>
             ))}
           </select>
         )}
       </div>
 
+      {error && <p role="alert">{error}</p>}
       {loading ? (
         <p className="hint">{t('common.loading')}</p>
       ) : items.length === 0 ? (
@@ -308,41 +329,43 @@ export default function TaskQueuePage() {
                               </div>
                             )}
 
-                            {CAN_UPDATE_STATUS_ROLES.has(role) && (
-                              <div className="card" style={{ marginBottom: '0.6rem' }}>
-                                <strong>{t('tasks.updateStatusTitle')}</strong>
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    gap: '0.5rem',
-                                    alignItems: 'center',
-                                    margin: '0.5rem 0',
-                                    flexWrap: 'wrap',
-                                  }}
-                                >
-                                  <select
-                                    value={newStatus}
-                                    onChange={(e) => setNewStatus(e.target.value)}
-                                    style={{ margin: 0, maxWidth: 200 }}
+                            {CAN_UPDATE_STATUS_ROLES.has(role) &&
+                              detail.allowedStatuses.length > 0 &&
+                              (role === 'DEPARTMENT_HEAD' || detail.assigneeId === user?.userId) && (
+                                <div className="card" style={{ marginBottom: '0.6rem' }}>
+                                  <strong>{t('tasks.updateStatusTitle')}</strong>
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      gap: '0.5rem',
+                                      alignItems: 'center',
+                                      margin: '0.5rem 0',
+                                      flexWrap: 'wrap',
+                                    }}
                                   >
-                                    {TASK_STATUS_OPTIONS.map((s) => (
-                                      <option key={s} value={s}>
-                                        {taskStatusLabel(s, i18n.language)}
-                                      </option>
-                                    ))}
-                                  </select>
-                                  <input
-                                    value={reason}
-                                    onChange={(e) => setReason(e.target.value)}
-                                    placeholder={t('tasks.reasonPlaceholder')}
-                                    style={{ margin: 0, maxWidth: 260 }}
-                                  />
-                                  <button type="button" onClick={submitStatus} disabled={busy}>
-                                    {t('tasks.updateStatusCta')}
-                                  </button>
+                                    <select
+                                      value={newStatus}
+                                      onChange={(e) => setNewStatus(e.target.value)}
+                                      style={{ margin: 0, maxWidth: 200 }}
+                                    >
+                                      {detail.allowedStatuses.map((s) => (
+                                        <option key={s} value={s}>
+                                          {taskStatusLabel(s, i18n.language)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                    <input
+                                      value={reason}
+                                      onChange={(e) => setReason(e.target.value)}
+                                      placeholder={t('tasks.reasonPlaceholder')}
+                                      style={{ margin: 0, maxWidth: 260 }}
+                                    />
+                                    <button type="button" onClick={submitStatus} disabled={busy}>
+                                      {t('tasks.updateStatusCta')}
+                                    </button>
+                                  </div>
                                 </div>
-                              </div>
-                            )}
+                              )}
 
                             {detail.history.length > 0 && (
                               <ul className="timeline">

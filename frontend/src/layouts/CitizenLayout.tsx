@@ -44,6 +44,7 @@ export default function CitizenLayout() {
       ? [
           { to: '/complaints/mine', label: t('nav.myComplaints') },
           { to: '/appointments/book', label: t('nav.bookAppointment') },
+          { to: '/appointments/mine', label: t('fix.myAppointments') },
           { to: '/profile', label: t('nav.profile') },
         ]
       : []),

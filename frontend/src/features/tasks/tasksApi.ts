@@ -32,6 +32,7 @@ export interface TaskSummary {
 }
 
 export interface TaskDetail extends TaskSummary {
+  allowedStatuses: TaskStatus[];
   description: string | null;
   slaPaused: boolean;
   history: {

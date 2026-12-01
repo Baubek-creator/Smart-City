@@ -23,13 +23,31 @@ const refreshClient = axios.create({ baseURL, withCredentials: true });
 
 let refreshInFlight: Promise<string | null> | null = null;
 
+/** Tabs share one refresh cookie, so only one of them may exchange it at a time. */
+function exclusively<T>(work: () => Promise<T>): Promise<T> {
+  return navigator.locks ? navigator.locks.request('smart-shymkent-refresh', work) : work();
+}
+
+async function requestRefresh(attempt = 0): Promise<string> {
+  try {
+    const { data } = await refreshClient.post<{ accessToken: string }>('/auth/refresh');
+    return data.accessToken;
+  } catch (error) {
+    // 409: another tab rotated the cookie a moment ago, and the browser already has the new one.
+    if (attempt < 2 && axios.isAxiosError(error) && error.response?.status === 409) {
+      await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+      return requestRefresh(attempt + 1);
+    }
+    throw error;
+  }
+}
+
 async function refreshAccessToken(): Promise<string | null> {
   if (!refreshInFlight) {
-    refreshInFlight = refreshClient
-      .post<{ accessToken: string }>('/auth/refresh')
-      .then((res) => {
-        setAccessToken(res.data.accessToken);
-        return res.data.accessToken;
+    refreshInFlight = exclusively(() => requestRefresh())
+      .then((token) => {
+        setAccessToken(token);
+        return token;
       })
       .catch(() => {
         setAccessToken(null);

@@ -52,7 +52,7 @@ export default function MfaSetupPage() {
     try {
       await authApi.verifyMfa(code);
       await refreshProfile();
-      navigate('/', { replace: true });
+      navigate('/staff', { replace: true });
     } catch {
       setError(t('auth.mfaSetup.verifyFailed'));
     } finally {
