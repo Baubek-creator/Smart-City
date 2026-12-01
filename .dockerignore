@@ -1,0 +1,14 @@
+.git
+.idea
+.env
+.env.*
+*.pem
+**/node_modules
+**/dist
+**/build
+**/.gradle
+frontend/test-results
+frontend/playwright-report
+data
+backups
+docs

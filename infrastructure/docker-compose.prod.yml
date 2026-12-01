@@ -73,6 +73,10 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1/responses}
       AI_AGENT_NAME: ${AI_AGENT_NAME:-Shymkent AI}
+      # First start only: creates the administrator of an empty installation.
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      FLEET_RETENTION_DAYS: ${FLEET_RETENTION_DAYS:-30}
       FILESTORAGE_LOCAL_ROOT: /app/data/attachments
     volumes:
       - backend_attachments:/app/data/attachments

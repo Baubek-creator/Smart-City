@@ -13,7 +13,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-smart_shymkent}
       POSTGRES_USER: ${DB_USER:-app_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-app_password}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -50,6 +50,7 @@ services:
       AI_ANTHROPIC_BASE_URL: ${AI_ANTHROPIC_BASE_URL:-https://api.anthropic.com/v1/messages}
       AI_MAX_TOKENS: ${AI_MAX_TOKENS:-1024}
       AI_MAX_HISTORY_MESSAGES: ${AI_MAX_HISTORY_MESSAGES:-10}
+      DEV_STAFF_PASSWORD: ${DEV_STAFF_PASSWORD:-}
       FILESTORAGE_LOCAL_ROOT: /app/data/attachments
     volumes:
       - backend_attachments:/app/data/attachments
