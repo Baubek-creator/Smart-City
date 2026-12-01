@@ -142,6 +142,7 @@ jobs:
       DEV_STAFF_PASSWORD: Ci-demo-staff-2026
       APP_RATE_LIMIT_REGISTER: 60
       APP_RATE_LIMIT_LOGIN: 60
+      APP_RATE_LIMIT_COMPLAINTS: 60
     steps:
       - uses: actions/checkout@v4
 

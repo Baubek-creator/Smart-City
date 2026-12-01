@@ -54,10 +54,9 @@ test('markup in a complaint title stays text on the staff map', async ({ page, r
   );
   await page.goto('/map');
   const marker = page.locator('.leaflet-interactive').first();
-  if ((await marker.count()) > 0) {
-    await marker.dispatchEvent('mouseover');
-    await expect(page.locator('.leaflet-tooltip')).toContainText('<img');
-  }
+  await expect(marker).toBeVisible();
+  await marker.dispatchEvent('mouseover');
+  await expect(page.locator('.leaflet-tooltip')).toContainText('<img');
   expect(await page.evaluate(() => '__xss' in window)).toBe(false);
   await expect(page.locator('.leaflet-tooltip img')).toHaveCount(0);
 });

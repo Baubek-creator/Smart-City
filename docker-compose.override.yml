@@ -14,6 +14,7 @@ services:
       # Empty keeps the defaults. CI raises them because a whole suite shares one address.
       APP_RATE_LIMIT_REGISTER: ${APP_RATE_LIMIT_REGISTER:-}
       APP_RATE_LIMIT_LOGIN: ${APP_RATE_LIMIT_LOGIN:-}
+      APP_RATE_LIMIT_COMPLAINTS: ${APP_RATE_LIMIT_COMPLAINTS:-}
 
   frontend:
     build:

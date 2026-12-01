@@ -3,7 +3,7 @@
 set -eu
 dir=${1:?Usage: generate-secrets.sh DIRECTORY}
 mkdir -p "$dir"; chmod 0700 "$dir"; cd "$dir"
-new() { [ -s "$1" ] || { cat > "$1.tmp"; mv "$1.tmp" "$1"; chmod 0644 "$1"; }; }
+new() { [ -s "$1" ] || { tr -d '[:space:]' > "$1.tmp"; mv "$1.tmp" "$1"; chmod 0644 "$1"; }; }
 openssl rand -hex 32 | new DB_PASSWORD
 openssl rand -hex 32 | new DB_APP_PASSWORD
 openssl rand -base64 32 | new MFA_ENCRYPTION_KEY
