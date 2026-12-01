@@ -1,32 +1,43 @@
 package kz.shymkent.smartcity.shared.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.deser.std.StdScalarDeserializer;
+import tools.jackson.databind.module.SimpleModule;
 
+/** Strict input: unknown and repeated fields are refused, and text never contains NUL. */
 @Configuration
 public class JacksonConfig {
 
     @Bean
-    @Primary
-    public ObjectMapper objectMapper() {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        // PostgreSQL text cannot hold NUL, so such input is a client error rather than a 500.
-        var text = new com.fasterxml.jackson.databind.module.SimpleModule();
-        text.addDeserializer(String.class, new com.fasterxml.jackson.databind.deser.std.StdScalarDeserializer<String>(String.class) {
-            @Override
-            public String deserialize(com.fasterxml.jackson.core.JsonParser p, com.fasterxml.jackson.databind.DeserializationContext c)
-                    throws java.io.IOException {
-                String value = com.fasterxml.jackson.databind.deser.std.StringDeserializer.instance.deserialize(p, c);
-                return value != null && value.indexOf('\0') >= 0
-                        ? (String) c.handleWeirdStringValue(String.class, "", "NUL character is not allowed") : value;
+    JsonMapperBuilderCustomizer strictInput() {
+        var text = new SimpleModule("plain-text");
+        text.addDeserializer(String.class, new PlainText());
+        return builder -> builder
+                .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+                .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                .addModule(text);
+    }
+
+    private static final class PlainText extends StdScalarDeserializer<String> {
+        PlainText() {
+            super(String.class);
+        }
+
+        @Override
+        public String deserialize(JsonParser p, DeserializationContext c) {
+            if (p.currentToken() != tools.jackson.core.JsonToken.VALUE_STRING) {
+                return (String) c.handleUnexpectedToken(c.constructType(String.class), p);
             }
-        });
-        mapper.registerModule(text);
-        mapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-        return mapper;
+            String value = p.getString();
+            return value.indexOf('\0') >= 0
+                    ? (String) c.handleWeirdStringValue(String.class, "", "NUL character is not allowed") : value;
+        }
     }
 }

@@ -61,6 +61,13 @@ const SATELLITE = {
 const CENTER: [number, number] = [42.3167, 69.5967];
 const ZOOM = 12;
 
+/** Leaflet renders a string as HTML, and labels contain text typed by anyone. A node is always text. */
+function plainText(label: string): HTMLElement {
+  const node = document.createElement('span');
+  node.textContent = label;
+  return node;
+}
+
 function mapLabels(language: string) {
   const lang = language.split('-')[0];
   if (lang === 'kk') {
@@ -209,7 +216,7 @@ export default function SimpleMap({
           fillColor: selected ? '#f1a43a' : '#4ca1c5',
           fillOpacity: selected ? 0.23 : 0.13,
         });
-        if (poly.label) shape.bindTooltip(poly.label, { sticky: true });
+        if (poly.label) shape.bindTooltip(plainText(poly.label), { sticky: true });
         shape.on('click', () => onClickRef.current?.(poly.id));
         shape.addTo(group);
         if (selected) shape.bringToFront();
@@ -227,7 +234,7 @@ export default function SimpleMap({
         fillColor: COLORS[pt.dotClass ?? 'dot-blue'] ?? COLORS['dot-blue'],
         fillOpacity: 1,
       });
-      marker.bindTooltip(pt.label, { direction: 'top', offset: [0, -4] });
+      marker.bindTooltip(plainText(pt.label), { direction: 'top', offset: [0, -4] });
       marker.on('click', () => onClickRef.current?.(pt.id));
       marker.addTo(group);
       bounds.extend([pt.lat, pt.lng]);

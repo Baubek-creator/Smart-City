@@ -2,8 +2,8 @@ import org.springframework.boot.gradle.tasks.bundling.BootJar
 
 plugins {
     java
-    id("org.springframework.boot") version "3.3.4"
-    id("io.spring.dependency-management") version "1.1.6"
+    id("org.springframework.boot") version "4.1.3"
+    id("io.spring.dependency-management") version "1.1.7"
 }
 
 group = "kz.shymkent"
@@ -21,6 +21,11 @@ configurations {
     }
 }
 
+// Versions are pinned in gradle.lockfile. Update with: ./gradlew dependencies --write-locks
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 repositories {
     mavenCentral()
 }
@@ -32,14 +37,14 @@ val archunitVersion = "1.3.0"
 
 dependencies {
     // Core web + validation
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
 
     // API documentation (Swagger UI / OpenAPI) -- generated automatically from the
     // existing @RestController classes, no per-endpoint annotation work required.
     // Exposed at /swagger-ui/index.html; SecurityConfig permits it explicitly below.
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0")
+    developmentOnly("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 
     // Security
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -54,11 +59,11 @@ dependencies {
     // every call to encode()/matches() throws NoClassDefFoundError at runtime (compiles fine,
     // fails on first login/register). Discovered via real docker-compose testing; see
     // CONTINUATION.md.
-    runtimeOnly("org.bouncycastle:bcprov-jdk18on:1.78.1")
+    runtimeOnly("org.bouncycastle:bcprov-jdk18on:1.87")
 
     // Persistence
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.flywaydb:flyway-core")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
     // Maps PostGIS GEOGRAPHY/GEOMETRY columns (complaint.complaints.geolocation,
@@ -66,7 +71,7 @@ dependencies {
     // entity fields. Added for the mini-projects pass (GIS map, fleet GPS) -- see
     // CONTINUATION.md "Mini-projects" section. Version matches the Hibernate ORM 6.5.x
     // line bundled by Spring Boot 3.3.4.
-    implementation("org.hibernate.orm:hibernate-spatial:6.5.2.Final")
+    implementation("org.hibernate.orm:hibernate-spatial")
 
     // QR code generation for appointment booking confirmations (mini-project #6).
     // NOT a new transitive risk: dev.samstevens.totp:totp already pulls in
@@ -77,11 +82,7 @@ dependencies {
     implementation("com.google.zxing:javase:3.5.3")
 
     // Async / events already included in spring-boot-starter (ApplicationEventPublisher)
-    implementation("org.springframework.boot:spring-boot-starter-aop")
-
-    // Reports (Phase 11) - declared now so the `report` module skeleton compiles once implemented
-    implementation("org.apache.poi:poi-ooxml:5.3.0")
-    implementation("com.itextpdf:itext7-core:8.0.5")
+    implementation("org.springframework.boot:spring-boot-starter-aspectj")
 
     // Mail (Phase 12)
     implementation("org.springframework.boot:spring-boot-starter-mail")

@@ -6,9 +6,9 @@
 # depend on a committed gradlew/gradle-wrapper.jar — this repo ships build.gradle.kts
 # only; run `gradle wrapper --gradle-version 8.10` once locally (or open in IntelliJ,
 # which does this automatically) if you want a wrapper for local (non-Docker) builds.
-FROM gradle:8.10-jdk21 AS build
+FROM gradle:8.14-jdk21 AS build
 WORKDIR /app
-COPY backend/build.gradle.kts backend/settings.gradle.kts backend/gradle.properties ./
+COPY backend/build.gradle.kts backend/settings.gradle.kts backend/gradle.properties backend/gradle.lockfile backend/buildscript-gradle.lockfile* ./
 COPY backend/src ./src
 RUN gradle bootJar --no-daemon -x test
 

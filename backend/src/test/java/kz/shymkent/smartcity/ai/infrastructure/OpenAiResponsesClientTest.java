@@ -1,7 +1,7 @@
 package kz.shymkent.smartcity.ai.infrastructure;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import kz.shymkent.smartcity.shared.config.AppAiProperties;
 import org.junit.jupiter.api.AfterEach;
@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OpenAiResponsesClientTest {
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new tools.jackson.databind.json.JsonMapper();
     private HttpServer server;
 
     @AfterEach
