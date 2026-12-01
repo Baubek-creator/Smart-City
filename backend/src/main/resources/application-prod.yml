@@ -1,18 +1,32 @@
 spring:
+  mail:
+    properties:
+      mail:
+        smtp:
+          # Opportunistic STARTTLS silently falls back to clear text, so it is mandatory here.
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            checkserveridentity: true
+            protocols: TLSv1.2 TLSv1.3
   datasource:
-    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=${DB_SSLMODE:verify-full}&sslrootcert=${DB_SSLROOTCERT:/db-ca/ca.crt}
     username: ${DB_APP_USER:smart_shymkent_app}
     password: ${DB_APP_PASSWORD}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
   flyway:
-    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=${DB_SSLMODE:verify-full}&sslrootcert=${DB_SSLROOTCERT:/db-ca/ca.crt}
     user: ${DB_USER}
     password: ${DB_PASSWORD}
   jpa:
     show-sql: false
 
 logging:
+  structured:
+    format:
+      console: ecs
   level:
     root: WARN
     kz.shymkent.smartcity: INFO

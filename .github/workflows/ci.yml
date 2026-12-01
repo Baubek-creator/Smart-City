@@ -37,6 +37,14 @@ jobs:
       - name: Test
         run: sh ./gradlew test --no-daemon
 
+      - name: Access matrix is up to date
+        working-directory: .
+        run: node infrastructure/scripts/access-matrix.mjs --check
+
+      - name: Known vulnerabilities in pinned packages
+        working-directory: .
+        run: node infrastructure/scripts/check-dependencies.mjs
+
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -69,6 +77,9 @@ jobs:
 
       - name: Frontend unit tests
         run: npm test
+
+      - name: Software bill of materials
+        run: npm sbom --omit=dev --sbom-format cyclonedx > sbom-frontend.json
 
       - name: Format check
         run: npm run format:check

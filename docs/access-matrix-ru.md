@@ -1,16 +1,18 @@
 # Правила доступа HTTP API
 
-Таблица фиксирует аннотации Spring Security на уровне HTTP-метода или контроллера. Фильтры JWT и MFA и проверки владельца, отдела, анонимного секрета или устройства дополнительно ограничивают доступ. Обозначение permitAll() разрешает вызов обработчика. Право прочитать конкретную запись проверяется отдельно в коде приложения.
+Файл создаёт infrastructure/scripts/access-matrix.mjs из кода, вручную его не правят. Владелец записи, отдел и секрет анонимного обращения дополнительно проверяются в приложении, см. docs/security.md.
 
-| HTTP | Маршрут | Правило контроллера |
+| HTTP | Маршрут | Правило |
 |---|---|---|
-| DELETE | `/api/auth/sessions/{id}` | `isAuthenticated()` |
+| DELETE | `/api/admin/users/{id}/sessions` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/admin/audit` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/admin/users` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/ai/chat/{sessionId}` | `permitAll()` |
 | GET | `/api/ai/forecast` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')` |
+| GET | `/api/appointments/by-reference/{code}` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/appointments/mine` | `hasRole('CITIZEN')` |
 | GET | `/api/appointments/slots` | `permitAll()` |
+| GET | `/api/appointments/staff/slots` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/appointments` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/auth/sessions` | `isAuthenticated()` |
 | GET | `/api/complaints/attachments/{attachmentId}` | `permitAll()` |
@@ -37,9 +39,10 @@
 | GET | `/api/users/staff` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')` |
 | PATCH | `/api/admin/users/{id}/status` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | PATCH | `/api/complaints/{id}/reassign` | `hasAnyRole('DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')` |
-| PATCH | `/api/complaints/{id}/status` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')` |
+| PATCH | `/api/complaints/{id}/status` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')` |
 | PATCH | `/api/tasks/{id}/assign` | `hasAnyRole('DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')` |
 | PATCH | `/api/tasks/{id}/status` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD')` |
+| POST | `/api/admin/users/{id}/reset-mfa` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | POST | `/api/ai/chat` | `permitAll()` |
 | POST | `/api/appointments/slots` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')` |
 | POST | `/api/appointments/{id}/cancel` | `hasRole('CITIZEN')` |
@@ -47,6 +50,7 @@
 | POST | `/api/appointments/{id}/complete` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD')` |
 | POST | `/api/appointments/{id}/no-show` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD')` |
 | POST | `/api/appointments` | `hasRole('CITIZEN')` |
+| POST | `/api/auth/email-verify/resend` | `permitAll()` |
 | POST | `/api/auth/email-verify` | `permitAll()` |
 | POST | `/api/auth/login` | `permitAll()` |
 | POST | `/api/auth/logout` | `isAuthenticated()` |
@@ -54,12 +58,16 @@
 | POST | `/api/auth/mfa/verify` | `isAuthenticated()` |
 | POST | `/api/auth/password-reset/confirm` | `permitAll()` |
 | POST | `/api/auth/password-reset/request` | `permitAll()` |
+| POST | `/api/auth/password` | `isAuthenticated()` |
 | POST | `/api/auth/refresh` | `permitAll()` |
 | POST | `/api/auth/register` | `permitAll()` |
+| POST | `/api/auth/sessions/{id}/revoke` | `isAuthenticated()` |
 | POST | `/api/complaints/{id}/attachments` | `permitAll()` |
 | POST | `/api/complaints/{id}/rating` | `hasRole('CITIZEN')` |
 | POST | `/api/complaints` | `permitAll()` |
 | POST | `/api/fleet/vehicles/{id}/device-token` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | POST | `/api/fleet/vehicles/{id}/positions` | `permitAll()` |
+| POST | `/api/security/csp-report` | `permitAll()` |
 | POST | `/api/tasks/{id}/comments` | `hasAnyRole('DEPARTMENT_STAFF','DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')` |
 | POST | `/api/tasks` | `hasAnyRole('DEPARTMENT_HEAD','CITY_EXECUTIVE','SYSTEM_ADMINISTRATOR')` |
+| POST | `/api/users/staff` | `hasAnyRole('SYSTEM_ADMINISTRATOR','DEPARTMENT_HEAD')` |

@@ -111,6 +111,8 @@ app:
     email-verification-required: ${EMAIL_VERIFICATION_REQUIRED:false}
     from: ${MAIL_FROM:no-reply@example.invalid}
     public-url: ${PUBLIC_URL:http://localhost:5173}
+  chat:
+    retention-days: ${CHAT_RETENTION_DAYS:0}
   fleet:
     retention-days: ${FLEET_RETENTION_DAYS:0}
   dev:

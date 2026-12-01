@@ -1,6 +1,10 @@
 # Environment / secrets
 .env
 .env.local
+.env.*
+!.env.example
+!.env.production.example
+secrets/
 *.pem
 infrastructure/docker/certs/*.crt
 infrastructure/docker/certs/*.key

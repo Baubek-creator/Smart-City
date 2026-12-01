@@ -102,6 +102,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/ai/chat").permitAll()              // AI assistant, incl. anonymous
                         .requestMatchers(HttpMethod.GET, "/api/ai/chat/**").permitAll()            // replay a conversation by session id
                         .requestMatchers(HttpMethod.GET, "/api/appointments/slots").permitAll()    // browse availability before login
+                        .requestMatchers(HttpMethod.POST, "/api/security/csp-report").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(eh -> eh

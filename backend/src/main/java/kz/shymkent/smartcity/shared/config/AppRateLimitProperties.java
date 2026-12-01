@@ -32,7 +32,7 @@ public record AppRateLimitProperties(Integer login, Integer passwordReset, Integ
         return Map.ofEntries(Map.entry("/api/auth/login", login), Map.entry("/api/auth/password-reset/request", passwordReset),
                 Map.entry("/api/auth/register", register), Map.entry("/api/complaints", complaints), Map.entry("/api/ai/chat", chat),
                 Map.entry("/api/auth/refresh", refresh), Map.entry("/api/auth/email-verify", 10), Map.entry("/api/auth/email-verify/resend", 3),
-                Map.entry("/api/auth/password-reset/confirm", 8), Map.entry("/api/auth/password", 5),
+                Map.entry("/api/auth/password-reset/confirm", 8), Map.entry("/api/security/csp-report", 20), Map.entry("/api/auth/password", 5),
                 Map.entry("/api/auth/mfa/enroll", 10), Map.entry("/api/auth/mfa/verify", 10));
     }
 }
