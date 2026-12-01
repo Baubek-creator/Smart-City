@@ -2,7 +2,6 @@ package kz.shymkent.smartcity.auth.application;
 
 import kz.shymkent.smartcity.auth.domain.AuthTokens;
 import kz.shymkent.smartcity.auth.domain.event.AuthAuditEvent;
-import kz.shymkent.smartcity.auth.infrastructure.TotpService;
 import kz.shymkent.smartcity.auth.infrastructure.MfaSecretProtector;
 import kz.shymkent.smartcity.shared.event.DomainEventPublisher;
 import kz.shymkent.smartcity.shared.exception.ResourceNotFoundException;
@@ -18,15 +17,15 @@ import java.util.UUID;
 public class VerifyMfaUseCase {
 
     private final UserRepository userRepository;
-    private final TotpService totpService;
+    private final TotpGuard totp;
     private final MfaSecretProtector protector;
     private final IssueTokensForUserUseCase issueTokensForUserUseCase;
     private final DomainEventPublisher eventPublisher;
 
-    public VerifyMfaUseCase(UserRepository userRepository, TotpService totpService,
+    public VerifyMfaUseCase(UserRepository userRepository, TotpGuard totp,
                              IssueTokensForUserUseCase issueTokensForUserUseCase, DomainEventPublisher eventPublisher, MfaSecretProtector protector) {
         this.userRepository = userRepository;
-        this.totpService = totpService;
+        this.totp = totp;
         this.protector = protector;
         this.issueTokensForUserUseCase = issueTokensForUserUseCase;
         this.eventPublisher = eventPublisher;
@@ -41,10 +40,13 @@ public class VerifyMfaUseCase {
     @Transactional
     public AuthTokens verify(UUID userId, String code, String ipAddress, String userAgent) {
         User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        if (user.isMfaEnabled()) {
+            throw new kz.shymkent.smartcity.shared.exception.ConflictException("MFA is already enabled.");
+        }
         if (user.getMfaSecret() == null) {
             throw new ValidationException("No MFA enrollment in progress for this account.");
         }
-        if (!totpService.verifyCode(protector.decrypt(user.getMfaSecret()), code)) {
+        if (!totp.consume(userId, protector.decrypt(user.getMfaSecret()), code)) {
             throw new ValidationException("Invalid verification code.");
         }
         user.confirmMfaEnrollment();

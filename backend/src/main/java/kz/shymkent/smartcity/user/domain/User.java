@@ -98,6 +98,18 @@ public class User {
         this.status = UserStatus.ACTIVE;
     }
 
+    public void confirmEmail() {
+        if (status != UserStatus.PENDING_ACTIVATION) {
+            throw new kz.shymkent.smartcity.shared.exception.ValidationException("Invalid or expired verification link.");
+        }
+        this.status = UserStatus.ACTIVE;
+    }
+
+    public void resetMfa() {
+        this.mfaEnabled = false;
+        this.mfaSecret = null;
+    }
+
     public void deactivate() {
         this.status = UserStatus.INACTIVE;
     }

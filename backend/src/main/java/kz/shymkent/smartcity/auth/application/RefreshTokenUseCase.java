@@ -24,10 +24,13 @@ public class RefreshTokenUseCase {
     private final RefreshTokenGenerator refreshTokenGenerator;
     private final IssueTokensForUserUseCase issueTokensForUserUseCase;
     private final RefreshTokenReplayDefense replayDefense;
+    private final kz.shymkent.smartcity.auth.infrastructure.RotatedTokens rotated;
 
     public RefreshTokenUseCase(SessionRepository sessionRepository, UserRepository userRepository,
                                 RefreshTokenGenerator refreshTokenGenerator,
-                                IssueTokensForUserUseCase issueTokensForUserUseCase, RefreshTokenReplayDefense replayDefense) {
+                                IssueTokensForUserUseCase issueTokensForUserUseCase, RefreshTokenReplayDefense replayDefense,
+                                kz.shymkent.smartcity.auth.infrastructure.RotatedTokens rotated) {
+        this.rotated = rotated;
         this.sessionRepository = sessionRepository;
         this.userRepository = userRepository;
         this.refreshTokenGenerator = refreshTokenGenerator;
@@ -41,8 +44,16 @@ public class RefreshTokenUseCase {
             throw new UnauthorizedException("Missing refresh token.");
         }
         String hash = refreshTokenGenerator.hash(rawRefreshToken);
-        UserSession session = sessionRepository.findByRefreshTokenHash(hash)
-                .orElseThrow(() -> new UnauthorizedException("Invalid or expired session."));
+        UserSession session = sessionRepository.findByRefreshTokenHash(hash).orElse(null);
+        if (session == null) {
+            var earlier = rotated.find(hash).orElseThrow(() -> new UnauthorizedException("Invalid or expired session."));
+            if (earlier.withinGrace()) {
+                // Another tab has just refreshed: the browser already holds the new cookie.
+                throw new kz.shymkent.smartcity.shared.exception.ConflictException("The session was refreshed elsewhere. Retry.");
+            }
+            sessionRepository.findById(earlier.sessionId()).ifPresent(s -> replayDefense.revokeAll(s.getUserId()));
+            throw new UnauthorizedException("Refresh token reuse detected; sessions revoked.");
+        }
 
         if (session.getRevokedAt() != null) {
             replayDefense.revokeAll(session.getUserId());
@@ -57,9 +68,7 @@ public class RefreshTokenUseCase {
                 (user.getRole().isStaffRole() && user.isMfaEnabled() && !session.isMfaVerified())) {
             throw new UnauthorizedException("Sign in again to verify the session.");
         }
-        session.revoke();
-        sessionRepository.save(session);
-
-        return issueTokensForUserUseCase.issue(user, ipAddress, userAgent);
+        rotated.remember(hash, session.getId());
+        return issueTokensForUserUseCase.rotate(user, session);
     }
 }

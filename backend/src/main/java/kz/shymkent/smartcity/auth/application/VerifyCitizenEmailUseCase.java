@@ -22,6 +22,6 @@ public class VerifyCitizenEmailUseCase {
         var token=tokens.findByTokenHash(generator.hash(raw)).filter(EmailVerificationToken::isValid)
                 .orElseThrow(() -> new ValidationException("Invalid or expired verification link."));
         var user=users.findById(token.getUserId()).orElseThrow(() -> new ValidationException("User not found."));
-        user.activate();token.markUsed();
+        user.confirmEmail();token.markUsed();
     }
 }

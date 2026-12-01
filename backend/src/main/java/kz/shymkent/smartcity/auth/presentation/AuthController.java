@@ -96,6 +96,13 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/email-verify/resend")
+    @PreAuthorize("permitAll()")
+    public ResponseEntity<Void> resendVerification(@Valid @RequestBody PasswordResetRequestDto request) {
+        registerCitizenUseCase.resend(request.email());
+        return ResponseEntity.accepted().build();
+    }
+
     @PostMapping("/refresh")
     @PreAuthorize("permitAll()")
     public ResponseEntity<AccessTokenResponse> refresh(

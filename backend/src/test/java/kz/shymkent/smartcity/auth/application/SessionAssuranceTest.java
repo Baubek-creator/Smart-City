@@ -31,7 +31,8 @@ class SessionAssuranceTest {
         when(user.getRole()).thenReturn(Role.DEPARTMENT_STAFF);
         when(user.isMfaEnabled()).thenReturn(true);
         when(users.findById(owner)).thenReturn(Optional.of(user));
-        var refresh = new RefreshTokenUseCase(sessions,users,tokens,issuer,mock(RefreshTokenReplayDefense.class));
+        var refresh = new RefreshTokenUseCase(sessions,users,tokens,issuer,mock(RefreshTokenReplayDefense.class),
+                mock(kz.shymkent.smartcity.auth.infrastructure.RotatedTokens.class));
         assertThrows(UnauthorizedException.class, () -> refresh.refresh("sample",null,null));
         verifyNoInteractions(issuer);
     }

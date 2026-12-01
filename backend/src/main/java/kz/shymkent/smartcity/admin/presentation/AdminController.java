@@ -48,6 +48,16 @@ public class AdminController {
                 CurrentUser.requireUserId(), "ADMIN_USER_STATUS", "USER", id, action);
         return ResponseEntity.noContent().build();
     }
+    @PostMapping("/users/{id}/reset-mfa")
+    @Transactional
+    public ResponseEntity<Void> resetMfa(@PathVariable UUID id) {
+        if (CurrentUser.requireUserId().equals(id)) throw new ForbiddenException("Cannot reset your own MFA.");
+        users.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found.")).resetMfa();
+        jdbc.update("UPDATE identity.sessions SET revoked_at = now() WHERE user_id = ? AND revoked_at IS NULL", id);
+        jdbc.update("INSERT INTO audit.audit_log (actor_user_id,action,target_type,target_id) VALUES (?, ?, ?, ?)",
+                CurrentUser.requireUserId(), "ADMIN_MFA_RESET", "USER", id);
+        return ResponseEntity.noContent().build();
+    }
     @GetMapping("/audit")
     public List<Map<String,Object>> audit() {
         return jdbc.queryForList("SELECT id, actor_user_id, action, target_type, target_id, occurred_at " +

@@ -57,14 +57,23 @@ public class RegisterCitizenUseCase {
         String email = rawEmail == null ? "" : rawEmail.trim().toLowerCase();
         PasswordPolicy.validate(rawPassword);
 
+        String phone = rawPhone == null || rawPhone.isBlank() ? null
+                : new kz.shymkent.smartcity.shared.valueobject.PhoneNumber(rawPhone).value();
+
         if (userRepository.existsByEmail(email)) {
+            if (verificationRequired) {
+                // Same answer as for a new address. A pending owner gets a fresh link.
+                passwordEncoder.encode(rawPassword);
+                resend(email);
+                return UUID.randomUUID();
+            }
             throw new ConflictException("An account with this email already exists.");
         }
-        if (rawPhone != null && !rawPhone.isBlank() && userRepository.existsByPhone(rawPhone)) {
+        if (phone != null && userRepository.existsByPhone(phone)) {
             throw new ConflictException("An account with this phone number already exists.");
         }
 
-        User user = new User(email, rawPhone, passwordEncoder.encode(rawPassword), UserType.CITIZEN, Role.CITIZEN);
+        User user = new User(email, phone, passwordEncoder.encode(rawPassword), UserType.CITIZEN, Role.CITIZEN);
         if (!verificationRequired) user.activate(); // dev only; production activates on confirmed email
         if (preferredLanguage != null && !preferredLanguage.isBlank()) {
             user.setPreferredLanguage(preferredLanguage);
@@ -74,13 +83,24 @@ public class RegisterCitizenUseCase {
 
         citizenRepository.save(new Citizen(user, fullName));
         if (verificationRequired) {
-            String rawToken=tokenGenerator.generateRaw();
-            verificationTokens.save(new EmailVerificationToken(user.getId(), tokenGenerator.hash(rawToken),
-                    Instant.now().plus(24,ChronoUnit.HOURS)));
-            appEvents.publishEvent(new SendEmailVerificationMail(user.getEmail(),rawToken));
+            sendVerification(user);
         }
 
         eventPublisher.publish(AuthAuditEvent.registered(user.getId()));
         return user.getId();
+    }
+
+    @Transactional
+    public void resend(String rawEmail) {
+        userRepository.findByEmail(rawEmail == null ? "" : rawEmail.trim().toLowerCase())
+                .filter(u -> u.getStatus() == kz.shymkent.smartcity.user.domain.UserStatus.PENDING_ACTIVATION)
+                .ifPresent(this::sendVerification);
+    }
+
+    private void sendVerification(User user) {
+        String rawToken = tokenGenerator.generateRaw();
+        verificationTokens.save(new EmailVerificationToken(user.getId(), tokenGenerator.hash(rawToken),
+                Instant.now().plus(24, ChronoUnit.HOURS)));
+        appEvents.publishEvent(new SendEmailVerificationMail(user.getEmail(), rawToken));
     }
 }

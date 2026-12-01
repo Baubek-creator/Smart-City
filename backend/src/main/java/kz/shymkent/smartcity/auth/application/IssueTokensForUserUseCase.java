@@ -43,6 +43,22 @@ public class IssueTokensForUserUseCase {
     }
 
     @Transactional
+    public AuthTokens rotate(User user, UserSession session) {
+        String rawRefresh = refreshTokenGenerator.generateRaw();
+        Instant expiresAt = Instant.now().plus(properties.getJwt().getRefreshTokenTtlDays(), ChronoUnit.DAYS);
+        session.rotate(refreshTokenGenerator.hash(rawRefresh), expiresAt);
+        sessionRepository.saveAndFlush(session);
+        return new AuthTokens(jwtTokenProvider.generateAccessToken(principal(user), session.getId()), rawRefresh, expiresAt);
+    }
+
+    private UserPrincipal principal(User user) {
+        UUID departmentId = user.getUserType() == UserType.STAFF
+                ? staffProfileRepository.findById(user.getId()).map(sp -> sp.getDepartmentId()).orElse(null) : null;
+        return new UserPrincipal(user.getId(), user.getEmail(), user.getRole(), departmentId, java.util.Set.of(), true,
+                user.getRole().isStaffRole() && !user.isMfaEnabled());
+    }
+
+    @Transactional
     public AuthTokens issue(User user, String ipAddress, String userAgent) {
         UUID departmentId = null;
         if (user.getUserType() == UserType.STAFF) {

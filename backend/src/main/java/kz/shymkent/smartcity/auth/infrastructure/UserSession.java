@@ -63,6 +63,12 @@ public class UserSession {
         this.revokedAt = Instant.now();
     }
 
+    /** Same session, new secret: access tokens held by other tabs stay valid. */
+    public void rotate(String refreshTokenHash, Instant expiresAt) {
+        this.refreshTokenHash = refreshTokenHash;
+        this.expiresAt = expiresAt;
+    }
+
     public UUID getId() { return id; }
     public UUID getUserId() { return userId; }
     public String getRefreshTokenHash() { return refreshTokenHash; }

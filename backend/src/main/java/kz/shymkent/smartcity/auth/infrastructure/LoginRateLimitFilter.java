@@ -16,19 +16,13 @@ import java.util.Map;
 /** Shared request budgets. Account identity comes from the verified security context. */
 @Component
 public class LoginRateLimitFilter extends OncePerRequestFilter {
-    private static final Map<String,Integer> PER_MINUTE = Map.of(
-            "/api/auth/login", 8,
-            "/api/auth/password-reset/request", 4,
-            "/api/auth/register", 4,
-            "/api/complaints", 6,
-            "/api/ai/chat", 10,
-            "/api/auth/refresh", 20,
-            "/api/auth/email-verify", 10,
-            "/api/auth/password-reset/confirm", 8);
+    private final kz.shymkent.smartcity.shared.config.AppRateLimitProperties limits;
     private final RequestBudget budget;
     /** Trust only nginx-overwritten X-Real-IP when backend is not directly exposed. */
     private final boolean behindTrustedProxy;
-    public LoginRateLimitFilter(@Value("${app.security.behind-trusted-proxy:false}") boolean behindTrustedProxy, RequestBudget budget) {
+    public LoginRateLimitFilter(@Value("${app.security.behind-trusted-proxy:false}") boolean behindTrustedProxy, RequestBudget budget,
+                                kz.shymkent.smartcity.shared.config.AppRateLimitProperties limits) {
+        this.limits = limits;
         this.budget = budget;
         this.behindTrustedProxy = behindTrustedProxy;
     }
@@ -36,10 +30,10 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String path = request.getRequestURI();
-        Integer capacity = "POST".equals(request.getMethod()) ? PER_MINUTE.get(path) : null;
-        if ("POST".equals(request.getMethod()) && path.matches("/api/fleet/vehicles/[0-9a-fA-F-]{36}/positions")) capacity = 60;
-        if ("POST".equals(request.getMethod()) && path.matches("/api/complaints/[0-9a-fA-F-]{36}/attachments")) capacity = 10;
-        if ("GET".equals(request.getMethod()) && path.startsWith("/api/complaints/track/")) capacity = 15;
+        Integer capacity = "POST".equals(request.getMethod()) ? limits.posts().get(path) : null;
+        if ("POST".equals(request.getMethod()) && path.matches("/api/fleet/vehicles/[0-9a-fA-F-]{36}/positions")) capacity = limits.positions();
+        if ("POST".equals(request.getMethod()) && path.matches("/api/complaints/[0-9a-fA-F-]{36}/attachments")) capacity = limits.attachments();
+        if ("GET".equals(request.getMethod()) && path.startsWith("/api/complaints/track/")) capacity = limits.track();
         if ("GET".equals(request.getMethod()) && path.startsWith("/api/ai/chat/")) capacity = 30;
         if (capacity != null) {
             String route = (path.contains("/positions") ? "/api/fleet/positions" :
@@ -50,7 +44,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             UserPrincipal account = authentication != null && authentication.isAuthenticated()
                     && authentication.getPrincipal() instanceof UserPrincipal user ? user : null;
             boolean submission = "/api/complaints".equals(route);
-            boolean allowed = budget.consume(route, "ip:" + clientIp(request), submission ? 60 : capacity);
+            boolean allowed = budget.consume(route, "ip:" + clientIp(request), submission ? limits.complaintsPerIp() : capacity);
             if (allowed && submission) {
                 String identity = account == null ? "anonymous:" + clientIp(request) : "account:" + account.getUserId();
                 allowed = budget.consume(route, identity, capacity);

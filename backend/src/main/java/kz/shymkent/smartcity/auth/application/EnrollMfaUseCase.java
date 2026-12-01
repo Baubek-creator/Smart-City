@@ -31,6 +31,10 @@ public class EnrollMfaUseCase {
     @Transactional
     public EnrollmentResult enroll(UUID userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        // Replacing a working authenticator is an administrator action, never a side effect of one token.
+        if (user.isMfaEnabled()) {
+            throw new kz.shymkent.smartcity.shared.exception.ConflictException("MFA is already enabled.");
+        }
         String secret = totpService.generateSecret();
         // Secret is stored immediately (pending) so VerifyMfaUseCase can check against it;
         // mfaEnabled flips to true only on successful verification.

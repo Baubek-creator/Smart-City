@@ -14,7 +14,8 @@ class LoginRateLimitFilterTest {
                 org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt()))
                 .thenAnswer(call -> hits.merge(call.getArgument(0) + "|" + call.getArgument(1), 1, Integer::sum)
                         <= (int) call.getArgument(2));
-        return new LoginRateLimitFilter(false, budget);
+        return new LoginRateLimitFilter(false, budget, new kz.shymkent.smartcity.shared.config.AppRateLimitProperties(
+                null, null, null, null, null, null, null, null, null, null));
     }
     @Test void changingSpoofedForwardedForDoesNotBypassLimit() throws Exception {
         var filter=filter();

@@ -53,6 +53,21 @@ public class TotpService {
         }
     }
 
+    /** The 30-second step a valid code belongs to, or empty. Callers must accept each step once. */
+    public java.util.OptionalLong matchingStep(String secret, String code) {
+        if (code == null || !code.matches("\\d{6}")) return java.util.OptionalLong.empty();
+        long now = new SystemTimeProvider().getTime() / 30;
+        for (long step = now - 1; step <= now + 1; step++) {
+            try {
+                if (java.security.MessageDigest.isEqual(new DefaultCodeGenerator().generate(secret, step).getBytes(),
+                        code.getBytes())) return java.util.OptionalLong.of(step);
+            } catch (dev.samstevens.totp.exceptions.CodeGenerationException e) {
+                return java.util.OptionalLong.empty();
+            }
+        }
+        return java.util.OptionalLong.empty();
+    }
+
     public boolean verifyCode(String secret, String code) {
         return code != null && !code.isBlank() && codeVerifier.isValidCode(secret, code);
     }

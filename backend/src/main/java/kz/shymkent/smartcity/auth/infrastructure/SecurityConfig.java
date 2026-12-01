@@ -81,7 +81,7 @@ public class SecurityConfig {
                         // under /api/auth/** (mfa/enroll, mfa/verify, logout, sessions) needs a
                         // valid — possibly mfaPending — bearer token, which is why they fall
                         // through to the .authenticated() rule just below instead.
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/email-verify",
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register", "/api/auth/email-verify", "/api/auth/email-verify/resend",
                                 "/api/auth/refresh", "/api/auth/password-reset/request",
                                 "/api/auth/password-reset/confirm").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()

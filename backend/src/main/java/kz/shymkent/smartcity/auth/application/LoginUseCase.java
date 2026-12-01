@@ -3,7 +3,6 @@ package kz.shymkent.smartcity.auth.application;
 import kz.shymkent.smartcity.auth.domain.AuthTokens;
 import kz.shymkent.smartcity.auth.domain.LoginResult;
 import kz.shymkent.smartcity.auth.domain.event.AuthAuditEvent;
-import kz.shymkent.smartcity.auth.infrastructure.TotpService;
 import kz.shymkent.smartcity.auth.infrastructure.MfaSecretProtector;
 import kz.shymkent.smartcity.shared.config.AppSecurityProperties;
 import kz.shymkent.smartcity.shared.event.DomainEventPublisher;
@@ -29,19 +28,19 @@ public class LoginUseCase {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final IssueTokensForUserUseCase issueTokensForUserUseCase;
-    private final TotpService totpService;
+    private final TotpGuard totp;
     private final AppSecurityProperties properties;
     private final DomainEventPublisher eventPublisher;
     private final String fakePasswordHash;
     private final MfaSecretProtector protector;
 
     public LoginUseCase(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                         IssueTokensForUserUseCase issueTokensForUserUseCase, TotpService totpService,
+                         IssueTokensForUserUseCase issueTokensForUserUseCase, TotpGuard totp,
                          AppSecurityProperties properties, DomainEventPublisher eventPublisher, MfaSecretProtector protector) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.issueTokensForUserUseCase = issueTokensForUserUseCase;
-        this.totpService = totpService;
+        this.totp = totp;
         this.properties = properties;
         this.eventPublisher = eventPublisher;
         this.protector = protector;
@@ -81,7 +80,7 @@ public class LoginUseCase {
             if (mfaCode == null || mfaCode.isBlank()) {
                 return LoginResult.mfaRequired(user.getId());
             }
-            if (!totpService.verifyCode(protector.decrypt(user.getMfaSecret()), mfaCode)) {
+            if (!totp.consume(user.getId(), protector.decrypt(user.getMfaSecret()), mfaCode)) {
                 user.registerFailedLogin(properties.getLockout().getMaxAttempts(), properties.getLockout().getLockoutMinutes());
                 userRepository.save(user);
                 eventPublisher.publish(AuthAuditEvent.loginFailed(user.getId(), email, "BAD_MFA_CODE"));
