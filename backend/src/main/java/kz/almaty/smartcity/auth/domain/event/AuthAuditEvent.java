@@ -26,7 +26,24 @@ public class AuthAuditEvent extends AbstractDomainEvent implements DomainAuditab
     }
 
     public static AuthAuditEvent loginSucceeded(UUID userId) {
-        return new AuthAuditEvent(userId, "LOGIN_SUCCEEDED", userId, "User logged in successfully.");
+        return loginSucceeded(userId, "password");
+    }
+
+    /** {@code factors}: what was checked, for example {@code password} or {@code password+totp} (ASVS 16.3.1). */
+    public static AuthAuditEvent loginSucceeded(UUID userId, String factors) {
+        return new AuthAuditEvent(userId, "LOGIN_SUCCEEDED", userId, "User logged in successfully. Factors: " + factors + ".");
+    }
+
+    public static AuthAuditEvent sessionRefreshed(UUID userId) {
+        return new AuthAuditEvent(userId, "SESSION_REFRESHED", userId, "Session refreshed with a rotated refresh token.");
+    }
+
+    public static AuthAuditEvent sessionRefreshFailed(UUID userId, String reason) {
+        return new AuthAuditEvent(userId, "SESSION_REFRESH_FAILED", userId, "Refresh refused (" + reason + ").");
+    }
+
+    public static AuthAuditEvent mfaVerificationFailed(UUID userId) {
+        return new AuthAuditEvent(userId, "MFA_VERIFICATION_FAILED", userId, "Wrong code while enrolling MFA.");
     }
 
     public static AuthAuditEvent loginFailed(UUID userId, String emailAttempted, String reason) {

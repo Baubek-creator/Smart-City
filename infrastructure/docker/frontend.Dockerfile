@@ -29,4 +29,5 @@ FROM nginx:1.27-alpine AS production
 # break binding to port 80 or require extra Linux capabilities for no real benefit.
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY infrastructure/docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY infrastructure/docker/tile-proxy.inc infrastructure/docker/backend-tls.inc /etc/nginx/conf.d/
 EXPOSE 80

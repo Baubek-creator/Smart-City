@@ -50,6 +50,7 @@ public class VerifyMfaUseCase {
             throw new ValidationException("No MFA enrollment in progress for this account.");
         }
         if (!totp.consume(userId, protector.decrypt(user.getMfaSecret()), code)) {
+            eventPublisher.publish(AuthAuditEvent.mfaVerificationFailed(userId));
             throw new ValidationException("Invalid verification code.");
         }
         user.confirmMfaEnrollment();

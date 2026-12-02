@@ -6,26 +6,29 @@
 name: smart-shymkent-prod
 
 services:
-  # Private CA and server certificate for PostgreSQL. Clients get only the CA.
-  db-tls:
+  # Private CA and one certificate per service (scripts/internal-pki.sh). Each container
+  # mounts only its own folder of the "pki" volume.
+  pki:
     build: { context: .., dockerfile: infrastructure/docker/postgres.Dockerfile }
-    entrypoint: ["/bin/sh", "/usr/local/bin/db-tls.sh"]
+    entrypoint: ["/bin/sh", "/usr/local/bin/internal-pki.sh"]
     network_mode: none
     user: "0"
+    environment:
+      DB_USER: ${DB_USER}
+      DB_APP_USER: ${DB_APP_USER:-smart_shymkent_app}
     cap_drop: [ALL]
     cap_add: [CHOWN, FOWNER, DAC_OVERRIDE]
     security_opt: ["no-new-privileges:true"]
     volumes:
-      - db_tls:/tls
-      - db_ca:/ca
-      - ./scripts/db-tls.sh:/usr/local/bin/db-tls.sh:ro
+      - pki:/pki
+      - ./scripts/internal-pki.sh:/usr/local/bin/internal-pki.sh:ro
 
   postgres:
     build: { context: .., dockerfile: infrastructure/docker/postgres.Dockerfile }
     restart: unless-stopped
-    depends_on: { db-tls: { condition: service_completed_successfully } }
+    depends_on: { pki: { condition: service_completed_successfully } }
     command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/tls/server.crt", "-c", "ssl_key_file=/tls/server.key",
-              "-c", "ssl_min_protocol_version=TLSv1.2", "-c", "hba_file=/tls/pg_hba.conf"]
+              "-c", "ssl_ca_file=/tls/ca.crt", "-c", "ssl_min_protocol_version=TLSv1.2", "-c", "hba_file=/tls/pg_hba.conf"]
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USER}
@@ -38,7 +41,7 @@ services:
     mem_limit: 2g
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - db_tls:/tls:ro
+      - { type: volume, source: pki, target: /tls, read_only: true, volume: { subpath: postgres } }
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 10s
@@ -57,7 +60,7 @@ services:
         FLYWAY_PLACEHOLDERS_APPPASSWORD="$$(cat /run/secrets/DB_APP_PASSWORD)"
         exec flyway -connectRetries=10 migrate
     environment:
-      FLYWAY_URL: jdbc:postgresql://postgres:5432/${DB_NAME}?sslmode=verify-full&sslrootcert=/ca/ca.crt
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${DB_NAME}?sslmode=verify-full&sslrootcert=/pki/ca.crt&sslcert=/pki/db-client.crt&sslkey=/pki/db-client.pk8
       FLYWAY_USER: ${DB_USER}
     secrets: [DB_PASSWORD, DB_APP_PASSWORD]
     networks: [data]
@@ -65,16 +68,37 @@ services:
     cap_drop: [ALL]
     volumes:
       - ../backend/src/main/resources/db/migration:/flyway/sql:ro
-      - db_ca:/ca:ro
+      - { type: volume, source: pki, target: /pki, read_only: true, volume: { subpath: migrate } }
 
+  # Reachable only through its Unix socket in a shared volume. Its network is used for signature
+  # updates and is not shared with any other container.
   clamav:
     image: clamav/clamav:stable
     restart: unless-stopped
-    networks: [data, egress]
+    networks: [clamav-updates]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 3g
     volumes:
       - clamav_data:/var/lib/clamav
+      - clamav_socket:/tmp
+
+  # Separate log store (ASVS 16.4.3): accepts lines over mutual TLS and writes them to a volume
+  # that no other container mounts.
+  logsink:
+    image: timberio/vector:0.49.0-alpine
+    restart: unless-stopped
+    depends_on: { pki: { condition: service_completed_successfully } }
+    command: ["--config", "/etc/vector/vector.yaml"]
+    networks: [logs]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 256m
+    volumes:
+      - ./docker/vector.yaml:/etc/vector/vector.yaml:ro
+      - { type: volume, source: pki, target: /pki, read_only: true, volume: { subpath: logs } }
+      - log_store:/var/log/smart-almaty
+      - log_buffer:/var/lib/vector
 
   backend:
     build: { context: .., dockerfile: infrastructure/docker/backend.Dockerfile }
@@ -94,7 +118,11 @@ services:
       BEHIND_TRUSTED_PROXY: "true"
       COOKIE_SECURE: "true"
       MALWARE_SCAN_ENABLED: "true"
-      CLAMAV_HOST: clamav
+      CLAMAV_SOCKET: /clamav/clamd.sock
+      LOG_STORE_ADDRESS: logsink:6514
+      PKI_DIR: /pki
+      # External HTTPS hosts the backend may call; SMTP goes only to MAIL_HOST.
+      OUTBOUND_ALLOWED_HOSTS: ${OUTBOUND_ALLOWED_HOSTS:-api.openai.com,generativelanguage.googleapis.com,api.anthropic.com,api.pwnedpasswords.com}
       MAIL_ENABLED: "true"
       MAIL_HOST: ${MAIL_HOST:?MAIL_HOST required for password reset email}
       MAIL_PORT: ${MAIL_PORT:-587}
@@ -108,8 +136,9 @@ services:
       FLEET_RETENTION_DAYS: ${FLEET_RETENTION_DAYS:-30}
       CHAT_RETENTION_DAYS: ${CHAT_RETENTION_DAYS:-30}
       FILESTORAGE_LOCAL_ROOT: /app/data/attachments
-    secrets: [DB_APP_PASSWORD, JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, MFA_ENCRYPTION_KEY, MAIL_PASSWORD, OPENAI_API_KEY, BOOTSTRAP_ADMIN_PASSWORD]
-    networks: [edge, data, egress]
+    secrets: [DB_APP_PASSWORD, JWT_PRIVATE_KEY, JWT_PUBLIC_KEY, JWT_PREVIOUS_PUBLIC_KEYS, MFA_ENCRYPTION_KEY,
+              MFA_ENCRYPTION_PREVIOUS_KEYS, MAIL_PASSWORD, OPENAI_API_KEY, BOOTSTRAP_ADMIN_PASSWORD]
+    networks: [edge, data, egress, logs]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     read_only: true
@@ -118,9 +147,10 @@ services:
     pids_limit: 512
     volumes:
       - backend_attachments:/app/data/attachments
-      - db_ca:/db-ca:ro
+      - clamav_socket:/clamav
+      - { type: volume, source: pki, target: /pki, read_only: true, volume: { subpath: backend } }
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -142,11 +172,12 @@ services:
     cap_add: [CHOWN, NET_BIND_SERVICE, SETGID, SETUID]
     security_opt: ["no-new-privileges:true"]
     read_only: true
-    tmpfs: ["/var/cache/nginx", "/var/run", "/tmp"]
+    tmpfs: ["/var/cache/nginx:size=512m", "/var/run", "/tmp"]
     mem_limit: 256m
     volumes:
       - ${TLS_CERT_DIR:?TLS_CERT_DIR must point to valid certificates}:/etc/nginx/certs:ro
       - ./docker/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+      - { type: volume, source: pki, target: /etc/nginx/pki, read_only: true, volume: { subpath: nginx } }
 
   backup:
     image: postgres:16-alpine
@@ -158,7 +189,9 @@ services:
       PGUSER: ${DB_USER}
       PGDATABASE: ${DB_NAME}
       PGSSLMODE: verify-full
-      PGSSLROOTCERT: /ca/ca.crt
+      PGSSLROOTCERT: /pki/ca.crt
+      PGSSLCERT: /pki/client.crt
+      PGSSLKEY: /pki/client.key
     secrets: [DB_PASSWORD]
     networks: [data]
     security_opt: ["no-new-privileges:true"]
@@ -166,7 +199,7 @@ services:
     volumes:
       - ${BACKUP_DIR:?BACKUP_DIR must be set to a persistent host directory}:/backups
       - backend_attachments:/attachments:ro
-      - db_ca:/ca:ro
+      - { type: volume, source: pki, target: /pki, read_only: true, volume: { subpath: backup } }
       - ./scripts/backup.sh:/usr/local/bin/backup.sh:ro
       - ./scripts/restore.sh:/usr/local/bin/restore.sh:ro
     entrypoint: ["/bin/sh", "-c"]
@@ -175,13 +208,17 @@ services:
 networks:
   edge:
   data: { internal: true }
+  logs: { internal: true }
   egress:
+  clamav-updates:
 
 secrets:
   DB_PASSWORD: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/DB_PASSWORD" }
   DB_APP_PASSWORD: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/DB_APP_PASSWORD" }
   JWT_PRIVATE_KEY: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/JWT_PRIVATE_KEY" }
   JWT_PUBLIC_KEY: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/JWT_PUBLIC_KEY" }
+  JWT_PREVIOUS_PUBLIC_KEYS: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/JWT_PREVIOUS_PUBLIC_KEYS" }
+  MFA_ENCRYPTION_PREVIOUS_KEYS: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/MFA_ENCRYPTION_PREVIOUS_KEYS" }
   MFA_ENCRYPTION_KEY: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/MFA_ENCRYPTION_KEY" }
   MAIL_PASSWORD: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/MAIL_PASSWORD" }
   OPENAI_API_KEY: { file: "${SECRETS_DIR:?Run generate-secrets.sh and set SECRETS_DIR}/OPENAI_API_KEY" }
@@ -191,5 +228,7 @@ volumes:
   postgres_data:
   clamav_data:
   backend_attachments:
-  db_tls:
-  db_ca:
+  pki:
+  clamav_socket:
+  log_store:
+  log_buffer:

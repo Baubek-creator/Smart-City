@@ -21,6 +21,10 @@ public class AppSecurityProperties {
         private int refreshTokenTtlDays = 30;
         private String privateKey;
         private String publicKey;
+        /** Public keys of earlier signing keys, comma-separated, so tokens signed before a rotation stay valid until they expire. */
+        private String previousPublicKeys;
+        public String getPreviousPublicKeys() { return previousPublicKeys; }
+        public void setPreviousPublicKeys(String v) { this.previousPublicKeys = v; }
 
         public int getAccessTokenTtlMinutesStaff() { return accessTokenTtlMinutesStaff; }
         public void setAccessTokenTtlMinutesStaff(int v) { this.accessTokenTtlMinutesStaff = v; }
@@ -57,6 +61,10 @@ public class AppSecurityProperties {
     public static class Mfa {
         private String issuer = "SmartAlmaty";
         private String encryptionKey;
+        /** Earlier MFA encryption keys, comma-separated; secrets are re-encrypted with the current key on start. */
+        private String previousEncryptionKeys;
+        public String getPreviousEncryptionKeys() { return previousEncryptionKeys; }
+        public void setPreviousEncryptionKeys(String v) { this.previousEncryptionKeys = v; }
         private String requiredRoles = "";
 
         public String getEncryptionKey() { return encryptionKey; }

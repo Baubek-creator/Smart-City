@@ -14,7 +14,7 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SecureUploadValidatorTest {
-    private final SecureUploadValidator validator = new SecureUploadValidator(false, "localhost", 3310, new MockEnvironment());
+    private final SecureUploadValidator validator = new SecureUploadValidator(false, "localhost", 3310, "", new MockEnvironment());
 
     private static byte[] picture(String format, int w, int h) throws Exception {
         var out = new ByteArrayOutputStream();

@@ -61,7 +61,11 @@ public class JwtTokenProvider {
 
     public Claims parseAndValidate(String token) throws JwtException {
         return Jwts.parser()
-                .verifyWith(keys.getPublicKey())
+                .keyLocator(header -> {
+                    var key = keys.verificationKey(header instanceof io.jsonwebtoken.ProtectedHeader p ? p.getKeyId() : null);
+                    if (key == null) throw new io.jsonwebtoken.security.SecurityException("Unknown signing key.");
+                    return key;
+                })
                 .requireIssuer(ISSUER).requireAudience(AUDIENCE)
                 .build()
                 .parseSignedClaims(token)

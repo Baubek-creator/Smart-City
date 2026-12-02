@@ -1,4 +1,36 @@
+# Inside the production network the backend speaks HTTPS only and accepts only clients with a
+# certificate of the internal CA, that is nginx (ASVS 12.3.3, 12.3.4, 13.2.1). The health check
+# uses a separate port bound to the container's loopback interface.
+server:
+  port: ${SERVER_PORT:8443}
+  ssl:
+    bundle: internal
+    client-auth: need
+    enabled-protocols: TLSv1.3,TLSv1.2
+
+management:
+  server:
+    port: 8081
+    address: 127.0.0.1
+    ssl:
+      enabled: false
+
 spring:
+  ssl:
+    bundle:
+      pem:
+        internal:
+          keystore:
+            certificate: ${PKI_DIR:/pki}/server.crt
+            private-key: ${PKI_DIR:/pki}/server.key
+          truststore:
+            certificate: ${PKI_DIR:/pki}/ca.crt
+        logs:
+          keystore:
+            certificate: ${PKI_DIR:/pki}/logs-client.crt
+            private-key: ${PKI_DIR:/pki}/logs-client.key
+          truststore:
+            certificate: ${PKI_DIR:/pki}/ca.crt
   mail:
     properties:
       mail:
@@ -11,19 +43,20 @@ spring:
             checkserveridentity: true
             protocols: TLSv1.2 TLSv1.3
   datasource:
-    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=${DB_SSLMODE:verify-full}&sslrootcert=${DB_SSLROOTCERT:/db-ca/ca.crt}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=verify-full&sslrootcert=${DB_SSLROOTCERT:/pki/ca.crt}&sslcert=${DB_SSLCERT:/pki/db-client.crt}&sslkey=${DB_SSLKEY:/pki/db-client.pk8}
     username: ${DB_APP_USER:smart_shymkent_app}
     password: ${DB_APP_PASSWORD}
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:10}
   flyway:
-    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=${DB_SSLMODE:verify-full}&sslrootcert=${DB_SSLROOTCERT:/db-ca/ca.crt}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=verify-full&sslrootcert=${DB_SSLROOTCERT:/pki/ca.crt}&sslcert=${DB_SSLCERT:/pki/db-client.crt}&sslkey=${DB_SSLKEY:/pki/db-client.pk8}
     user: ${DB_USER}
     password: ${DB_PASSWORD}
   jpa:
     show-sql: false
 
 logging:
+  # app.logging.remote.address sends a copy of every line to the separate log store.
   structured:
     format:
       console: ecs
@@ -32,8 +65,15 @@ logging:
     kz.almaty.smartcity: INFO
 
 app:
+  logging:
+    remote:
+      address: ${LOG_STORE_ADDRESS:}
   security:
     cookie-secure: true
+    breached-passwords:
+      enabled: ${BREACHED_PASSWORD_CHECK:true}
+    outbound:
+      allowed-hosts: ${OUTBOUND_ALLOWED_HOSTS:api.openai.com,generativelanguage.googleapis.com,api.anthropic.com,api.pwnedpasswords.com}
   notification:
     email-verification-required: true
   cors:

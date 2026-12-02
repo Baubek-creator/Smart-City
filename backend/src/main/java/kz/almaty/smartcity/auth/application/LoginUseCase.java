@@ -103,7 +103,7 @@ public class LoginUseCase {
         // /api/auth/mfa/enroll + /verify with; MfaEnforcementFilter rejects every other
         // endpoint until enrollment completes and a fresh token is issued.
         AuthTokens tokens = issueTokensForUserUseCase.issue(user, ipAddress, userAgent);
-        eventPublisher.publish(AuthAuditEvent.loginSucceeded(user.getId()));
+        eventPublisher.publish(AuthAuditEvent.loginSucceeded(user.getId(), user.isMfaEnabled() ? "password+totp" : "password"));
         if (newDevice) notices.publishEvent(new kz.almaty.smartcity.notification.application.SecurityNotice(user.getId(), "NEW_DEVICE"));
 
         boolean mfaSetupRequired = user.getRole().isStaffRole() && !user.isMfaEnabled();

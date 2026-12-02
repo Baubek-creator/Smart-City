@@ -682,7 +682,7 @@ a.btn-ghost:hover {
 :root[data-theme='dark'] .leaflet-control-attribution {
   background: rgba(22, 29, 37, 0.82) !important;
 }
-/* CARTO dark tiles already ship near-black; nudge contrast a touch. */
+/* Dark theme: nudge the contrast of the map tiles a touch. */
 :root[data-theme='dark'] .leaflet-tile {
   filter: brightness(0.92) contrast(1.05);
 }

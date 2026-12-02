@@ -113,7 +113,7 @@ interfaces and in-process domain events (`shared/event/`, see
 ```
 backend/     Spring Boot 3 (Java 21), Gradle Kotlin DSL, one module per business area
 frontend/    React 19 + TypeScript + Vite, PWA-enabled
-infrastructure/  Dockerfiles, nginx config, docker-compose.prod.yml, backup/restore scripts
+infrastructure/  Dockerfiles, nginx config, docker-compose.prod.yml, internal CA (internal-pki.sh), key rotation (rotate-keys.sh), backup/restore scripts
 docs/        Architecture decision records + operational runbooks
 ```
 

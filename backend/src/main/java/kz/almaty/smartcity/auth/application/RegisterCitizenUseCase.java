@@ -30,6 +30,14 @@ import java.util.UUID;
 @Service
 public class RegisterCitizenUseCase {
 
+    private kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void breachedPasswords(kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached) {
+        this.breached = breached;
+    }
+
+
     private final UserRepository userRepository;
     private final CitizenRepository citizenRepository;
     private final PasswordEncoder passwordEncoder;
@@ -56,6 +64,7 @@ public class RegisterCitizenUseCase {
     public UUID register(String rawEmail, String rawPhone, String rawPassword, String fullName, String preferredLanguage) {
         String email = rawEmail == null ? "" : rawEmail.trim().toLowerCase();
         PasswordPolicy.validate(rawPassword, email, fullName);
+        if (breached != null) breached.check(rawPassword);
 
         String phone = rawPhone == null || rawPhone.isBlank() ? null
                 : new kz.almaty.smartcity.shared.valueobject.PhoneNumber(rawPhone).value();

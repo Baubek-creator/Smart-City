@@ -15,6 +15,14 @@ import java.util.UUID;
 @Service
 public class ChangePasswordUseCase {
 
+    private kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void breachedPasswords(kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached) {
+        this.breached = breached;
+    }
+
+
     private final UserRepository users;
     private final PasswordEncoder passwords;
     private final SessionEnder sessions;
@@ -38,6 +46,7 @@ public class ChangePasswordUseCase {
         User user = users.findById(userId).orElseThrow();
         check(user, current);
         PasswordPolicy.validate(next, user.getEmail());
+        if (breached != null) breached.check(next);
         user.changePassword(passwords.encode(next));
         users.saveAndFlush(user);
         sessions.endAll(userId, sessionId);

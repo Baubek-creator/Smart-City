@@ -17,6 +17,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConfirmPasswordResetUseCase {
 
+    private kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void breachedPasswords(kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached) {
+        this.breached = breached;
+    }
+
+
     private final PasswordResetTokenRepository tokenRepository;
     private final UserRepository userRepository;
     private final SessionRepository sessionRepository;
@@ -51,6 +59,7 @@ public class ConfirmPasswordResetUseCase {
                 .orElseThrow(() -> new ValidationException("This password reset link is invalid or has expired."));
 
         PasswordPolicy.validate(newPassword, user.getEmail());
+        if (breached != null) breached.check(newPassword);
         user.changePassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
 

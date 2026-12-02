@@ -25,6 +25,14 @@ import org.springframework.transaction.annotation.Transactional;
 @ConditionalOnExpression("!'${BOOTSTRAP_ADMIN_EMAIL:}'.isBlank()")
 public class BootstrapAdministrator implements ApplicationRunner {
 
+    private kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void breachedPasswords(kz.almaty.smartcity.auth.infrastructure.BreachedPasswords breached) {
+        this.breached = breached;
+    }
+
+
     private static final Logger log = LoggerFactory.getLogger(BootstrapAdministrator.class);
     private final UserRepository users;
     private final StaffProfileRepository profiles;
@@ -49,6 +57,7 @@ public class BootstrapAdministrator implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         if (!jdbc.queryForList("SELECT 1 FROM identity.users WHERE role = 'SYSTEM_ADMINISTRATOR' LIMIT 1").isEmpty()) return;
         PasswordPolicy.validate(password);
+        if (breached != null) breached.check(password);
         User admin = new User(email, null, passwords.encode(password), UserType.STAFF, Role.SYSTEM_ADMINISTRATOR);
         admin.activate();
         users.save(admin);

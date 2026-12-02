@@ -1,0 +1,22 @@
+# Separate log store (ASVS 16.4.3). Accepts JSON lines from the backend over mutual TLS and
+# keeps them as daily files in its own volume. Only certificates of the internal CA are accepted.
+data_dir: /var/lib/vector
+sources:
+  backend:
+    type: socket
+    mode: tcp
+    address: 0.0.0.0:6514
+    framing: { method: newline_delimited }
+    decoding: { codec: json }
+    tls:
+      enabled: true
+      crt_file: /pki/server.crt
+      key_file: /pki/server.key
+      ca_file: /pki/ca.crt
+      verify_certificate: true
+sinks:
+  archive:
+    type: file
+    inputs: [backend]
+    path: /var/log/smart-almaty/backend-%Y-%m-%d.log
+    encoding: { codec: json }

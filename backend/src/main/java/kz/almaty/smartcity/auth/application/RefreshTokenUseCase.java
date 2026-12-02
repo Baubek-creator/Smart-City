@@ -38,8 +38,31 @@ public class RefreshTokenUseCase {
         this.replayDefense = replayDefense;
     }
 
+    private kz.almaty.smartcity.shared.event.DomainEventPublisher events;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void auditEvents(kz.almaty.smartcity.shared.event.DomainEventPublisher events) {
+        this.events = events;
+    }
+
+    /**
+     * Every refresh with a token, accepted or refused, is an authentication event (ASVS 16.3.1).
+     * A visitor without any token is not an attempt and is not recorded.
+     */
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public AuthTokens refresh(String rawRefreshToken, String ipAddress, String userAgent) {
+        if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
+            throw new UnauthorizedException("Missing refresh token.");
+        }
+        try {
+            return rotate(rawRefreshToken);
+        } catch (UnauthorizedException e) {
+            if (events != null) events.publish(kz.almaty.smartcity.auth.domain.event.AuthAuditEvent.sessionRefreshFailed(null, e.getMessage()));
+            throw e;
+        }
+    }
+
+    private AuthTokens rotate(String rawRefreshToken) {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             throw new UnauthorizedException("Missing refresh token.");
         }
@@ -73,6 +96,8 @@ public class RefreshTokenUseCase {
             throw new UnauthorizedException("Sign in again.");
         }
         rotated.remember(hash, session.getId());
-        return issueTokensForUserUseCase.rotate(user, session);
+        AuthTokens tokens = issueTokensForUserUseCase.rotate(user, session);
+        if (events != null) events.publish(kz.almaty.smartcity.auth.domain.event.AuthAuditEvent.sessionRefreshed(user.getId()));
+        return tokens;
     }
 }

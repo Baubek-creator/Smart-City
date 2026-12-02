@@ -14,5 +14,6 @@ if [ ! -s JWT_PRIVATE_KEY ]; then
   openssl pkey -in key.pem -pubout -outform DER | openssl base64 -A | new JWT_PUBLIC_KEY
   rm -f key.pem
 fi
-for name in MAIL_PASSWORD OPENAI_API_KEY; do [ -e "$name" ] || { : > "$name"; chmod 0644 "$name"; }; done
+# Earlier keys after a rotation (rotate-keys.sh); empty until the first rotation.
+for name in MAIL_PASSWORD OPENAI_API_KEY JWT_PREVIOUS_PUBLIC_KEYS MFA_ENCRYPTION_PREVIOUS_KEYS; do [ -e "$name" ] || { : > "$name"; chmod 0644 "$name"; }; done
 echo "Secrets are in $dir. Write the SMTP password into MAIL_PASSWORD. Keep a protected copy of MFA_ENCRYPTION_KEY."

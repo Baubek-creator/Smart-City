@@ -10,27 +10,40 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import java.util.UUID;
 
-/** Encrypts historical plaintext secrets on first production startup without logging them. */
+/**
+ * On production start: encrypts historical plaintext secrets, and re-encrypts secrets written
+ * with an earlier key once MFA_ENCRYPTION_KEY has been rotated (ASVS 11.2.2). Never logs a secret.
+ */
 @Component
 @Profile("prod")
 public class MfaLegacySecretMigration implements ApplicationRunner {
-    private static final Logger log=LoggerFactory.getLogger(MfaLegacySecretMigration.class);
+    private static final Logger log = LoggerFactory.getLogger(MfaLegacySecretMigration.class);
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final MfaSecretProtector protector;
-    public MfaLegacySecretMigration(JdbcTemplate jdbc,TransactionTemplate tx,MfaSecretProtector protector) {
-        this.jdbc=jdbc;this.tx=tx;this.protector=protector;
+
+    public MfaLegacySecretMigration(JdbcTemplate jdbc, TransactionTemplate tx, MfaSecretProtector protector) {
+        this.jdbc = jdbc;
+        this.tx = tx;
+        this.protector = protector;
     }
-    @Override public void run(ApplicationArguments args) {
-        Integer count=tx.execute(status -> {
-            var secrets=jdbc.query(
-                "SELECT id, mfa_secret FROM identity.users WHERE mfa_secret IS NOT NULL AND mfa_secret NOT LIKE 'enc:v1:%' FOR UPDATE",
-                (rs,row)->new Legacy(UUID.fromString(rs.getString(1)),rs.getString(2)));
-            for(var item:secrets) jdbc.update("UPDATE identity.users SET mfa_secret=? WHERE id=?",
-                    protector.encrypt(item.secret()),item.id());
-            return secrets.size();
+
+    @Override
+    public void run(ApplicationArguments args) {
+        Integer count = tx.execute(status -> {
+            var stored = jdbc.query("SELECT id, mfa_secret FROM identity.users WHERE mfa_secret IS NOT NULL FOR UPDATE",
+                    (rs, row) -> new Stored(UUID.fromString(rs.getString(1)), rs.getString(2)));
+            int changed = 0;
+            for (var item : stored) {
+                if (protector.isCurrent(item.secret())) continue;
+                String plain = item.secret().startsWith("enc:") ? protector.decrypt(item.secret()) : item.secret();
+                jdbc.update("UPDATE identity.users SET mfa_secret=? WHERE id=?", protector.encrypt(plain), item.id());
+                changed++;
+            }
+            return changed;
         });
-        if(count!=null && count>0) log.info("Migrated {} legacy MFA secrets to encrypted storage.",count);
+        if (count != null && count > 0) log.info("Re-encrypted {} MFA secrets with the current key.", count);
     }
-    private record Legacy(UUID id,String secret) {}
+
+    private record Stored(UUID id, String secret) {}
 }

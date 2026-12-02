@@ -38,22 +38,16 @@ const COLORS: Record<string, string> = {
   'dot-purple': '#7d51c4',
 };
 
-// Raster basemaps are requested by the visitor's browser. No API key is needed
-// for the demonstration, but production deployments must follow the providers'
-// usage policies or switch to their own/commercial tile service.
+// Tiles come through this site's own server (nginx in production, Vite in development), so the
+// providers never see a visitor's address or the area on screen. Production deployments must
+// still follow the providers' usage policies or switch to their own tile service.
 const OSM = {
-  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  url: '/tiles/osm/{z}/{x}/{y}.png',
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   maxZoom: 19,
 };
-const CARTO = {
-  url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  maxZoom: 20,
-};
 const SATELLITE = {
-  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  url: '/tiles/esri/{z}/{y}/{x}',
   attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics and the GIS User Community',
   maxZoom: 19,
 };
@@ -94,8 +88,7 @@ function mapLabels(language: string) {
   };
 }
 
-/** Shared GIS / fleet map with street and satellite basemaps and an automatic
- * alternative street-tile provider when the primary source is unavailable.
+/** Shared GIS / fleet map with street and satellite basemaps.
  * Complaint markers and district overlays remain visible independently of tiles.
  */
 export default function SimpleMap({
@@ -110,7 +103,6 @@ export default function SimpleMap({
   const { i18n } = useTranslation();
   const labels = mapLabels(i18n.language);
   const [basemap, setBasemap] = useState<Basemap>('streets');
-  const [streetFallback, setStreetFallback] = useState(false);
   const [tileStatus, setTileStatus] = useState<TileStatus>('loading');
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -165,14 +157,13 @@ export default function SimpleMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const source = basemap === 'satellite' ? SATELLITE : streetFallback ? CARTO : OSM;
+    const source = basemap === 'satellite' ? SATELLITE : OSM;
     setTileStatus('loading');
     tileRef.current?.remove();
     let errors = 0;
     const layer = L.tileLayer(source.url, {
       attribution: source.attribution,
       maxZoom: source.maxZoom,
-      subdomains: source === CARTO ? 'abcd' : '',
       crossOrigin: false,
     });
     layer.on('tileload', () => {
@@ -181,12 +172,7 @@ export default function SimpleMap({
     });
     layer.on('tileerror', () => {
       errors += 1;
-      if (errors < 3) return;
-      if (basemap === 'streets' && !streetFallback) {
-        setStreetFallback(true); // automatic switch from OSM to CARTO
-      } else {
-        setTileStatus('error');
-      }
+      if (errors >= 3) setTileStatus('error');
     });
     layer.addTo(map);
     tileRef.current = layer;
@@ -195,7 +181,7 @@ export default function SimpleMap({
       layer.remove();
       if (tileRef.current === layer) tileRef.current = null;
     };
-  }, [basemap, streetFallback]);
+  }, [basemap]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -257,8 +243,7 @@ export default function SimpleMap({
   }, [height]);
 
   function selectBasemap(next: Basemap) {
-    if (next === basemap && (next !== 'streets' || !streetFallback)) return;
-    setStreetFallback(false);
+    if (next === basemap) return;
     setBasemap(next);
   }
 

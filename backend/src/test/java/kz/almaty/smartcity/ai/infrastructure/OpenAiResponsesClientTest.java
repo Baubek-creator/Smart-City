@@ -45,7 +45,7 @@ class OpenAiResponsesClientTest {
         config.setOpenaiApiKey("test-only-not-real");
         config.setChatModel("gpt-4.1-mini");
         config.setOpenaiBaseUrl("http://127.0.0.1:" + server.getAddress().getPort() + "/v1/responses");
-        LlmChatClient client = new LlmChatClient(config, mapper);
+        LlmChatClient client = new LlmChatClient(config, mapper, kz.almaty.smartcity.shared.security.OutboundAllowlist.loopbackForTests());
         var answer = client.completeConversation("Follow system instructions", List.of(
                 new LlmChatClient.Turn("user", "Привет"),
                 new LlmChatClient.Turn("assistant", "Здравствуйте")), "Сәлем", false);
@@ -74,7 +74,7 @@ class OpenAiResponsesClientTest {
         config.setProvider("openai");
         config.setOpenaiApiKey("test-only");
         config.setOpenaiBaseUrl("http://127.0.0.1:" + server.getAddress().getPort() + "/v1/responses");
-        LlmChatClient client = new LlmChatClient(config, mapper);
+        LlmChatClient client = new LlmChatClient(config, mapper, kz.almaty.smartcity.shared.security.OutboundAllowlist.loopbackForTests());
         assertTrue(client.complete("Return JSON", "test", true).isEmpty());
         assertEquals("json_object", sentJson.get().path("text").path("format").path("type").asText());
     }
@@ -82,7 +82,7 @@ class OpenAiResponsesClientTest {
     @Test
     void noCredentialsOrUnknownProviderNeverMakesOutboundRequest() {
         AppAiProperties config = new AppAiProperties();
-        LlmChatClient client = new LlmChatClient(config, mapper);
+        LlmChatClient client = new LlmChatClient(config, mapper, kz.almaty.smartcity.shared.security.OutboundAllowlist.loopbackForTests());
         assertFalse(client.isAvailable());
         assertTrue(client.complete("system", "user", false).isEmpty());
         config.setOpenaiApiKey("test");

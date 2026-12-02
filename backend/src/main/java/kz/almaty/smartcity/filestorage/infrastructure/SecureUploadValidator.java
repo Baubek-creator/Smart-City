@@ -18,12 +18,15 @@ public class SecureUploadValidator {
     private final boolean scanEnabled;
     private final String host;
     private final int port;
+    /** A Unix socket shared through a volume: no network path to the scanner at all (ASVS 12.3.1, 13.2.1). */
+    private final String socketPath;
     public SecureUploadValidator(@Value("${app.filestorage.malware-scan-enabled:false}") boolean scanEnabled,
                                  @Value("${app.filestorage.clamav-host:clamav}") String host,
-                                 @Value("${app.filestorage.clamav-port:3310}") int port, Environment environment) {
+                                 @Value("${app.filestorage.clamav-port:3310}") int port,
+                                 @Value("${app.filestorage.clamav-socket:}") String socketPath, Environment environment) {
         if (environment.acceptsProfiles(Profiles.of("prod")) && !scanEnabled)
             throw new IllegalStateException("Production requires malware scanning for attachments.");
-        this.scanEnabled = scanEnabled; this.host = host; this.port = port;
+        this.scanEnabled = scanEnabled; this.host = host; this.port = port; this.socketPath = socketPath;
     }
     public CheckedFile check(InputStream content, long declaredSize, String filename, String declaredType) {
         if (declaredSize < 1 || declaredSize > MAX_BYTES)
@@ -61,10 +64,27 @@ public class SecureUploadValidator {
         }
     }
     private void scan(byte[] data) {
+        if (socketPath != null && !socketPath.isBlank()) {
+            try (var channel = java.nio.channels.SocketChannel.open(java.net.UnixDomainSocketAddress.of(socketPath))) {
+                verdict(data, java.nio.channels.Channels.newOutputStream(channel), java.nio.channels.Channels.newInputStream(channel));
+            } catch (IOException e) {
+                throw new ValidationException("Malware scanner unavailable; upload blocked.");
+            }
+            return;
+        }
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 3000);
             socket.setSoTimeout(20000);
-            var out = new DataOutputStream(socket.getOutputStream());
+            verdict(data, socket.getOutputStream(), socket.getInputStream());
+        } catch (IOException e) {
+            // Fail CLOSED. Scanner outage must not allow malware into production storage.
+            throw new ValidationException("Malware scanner unavailable; upload blocked.");
+        }
+    }
+
+    private static void verdict(byte[] data, OutputStream raw, InputStream in) throws IOException {
+        {
+            var out = new DataOutputStream(raw);
             out.write("zINSTREAM\0".getBytes(StandardCharsets.US_ASCII));
             for (int start=0; start < data.length; start+=8192) {
                 int length = Math.min(8192, data.length-start);
@@ -72,13 +92,9 @@ public class SecureUploadValidator {
             }
             out.writeInt(0); out.flush();
             ByteArrayOutputStream response = new ByteArrayOutputStream();
-            InputStream in = socket.getInputStream();
             for (int c; (c = in.read()) != -1 && c != 0 && response.size() < 2048;) response.write(c);
             String result = response.toString(StandardCharsets.UTF_8);
             if (!result.endsWith("OK")) throw new ValidationException("File rejected by malware scanner.");
-        } catch (IOException e) {
-            // Fail CLOSED. Scanner outage must not allow malware into production storage.
-            throw new ValidationException("Malware scanner unavailable; upload blocked.");
         }
     }
     public record CheckedFile(byte[] bytes, String safeName, String contentType) {}

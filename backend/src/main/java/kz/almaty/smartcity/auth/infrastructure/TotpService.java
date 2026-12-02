@@ -1,8 +1,6 @@
 package kz.almaty.smartcity.auth.infrastructure;
 
-import dev.samstevens.totp.code.CodeVerifier;
 import dev.samstevens.totp.code.DefaultCodeGenerator;
-import dev.samstevens.totp.code.DefaultCodeVerifier;
 import dev.samstevens.totp.code.HashingAlgorithm;
 import dev.samstevens.totp.exceptions.QrGenerationException;
 import dev.samstevens.totp.qr.QrData;
@@ -25,7 +23,6 @@ import org.springframework.stereotype.Service;
 public class TotpService {
 
     private final SecretGenerator secretGenerator = new DefaultSecretGenerator();
-    private final CodeVerifier codeVerifier = new DefaultCodeVerifier(new DefaultCodeGenerator(), new SystemTimeProvider());
     private final QrGenerator qrGenerator = new ZxingPngQrGenerator();
     private final AppSecurityProperties properties;
 
@@ -53,22 +50,19 @@ public class TotpService {
         }
     }
 
-    /** The 30-second step a valid code belongs to, or empty. Callers must accept each step once. */
+    /**
+     * The 30-second step of a valid code, or empty. Only the current step counts, so a code lives
+     * at most 30 seconds (ASVS 6.5.5). Callers must accept each step once.
+     */
     public java.util.OptionalLong matchingStep(String secret, String code) {
         if (code == null || !code.matches("\\d{6}")) return java.util.OptionalLong.empty();
         long now = new SystemTimeProvider().getTime() / 30;
-        for (long step = now - 1; step <= now + 1; step++) {
-            try {
-                if (java.security.MessageDigest.isEqual(new DefaultCodeGenerator().generate(secret, step).getBytes(),
-                        code.getBytes())) return java.util.OptionalLong.of(step);
-            } catch (dev.samstevens.totp.exceptions.CodeGenerationException e) {
-                return java.util.OptionalLong.empty();
-            }
+        try {
+            return java.security.MessageDigest.isEqual(new DefaultCodeGenerator().generate(secret, now).getBytes(), code.getBytes())
+                    ? java.util.OptionalLong.of(now) : java.util.OptionalLong.empty();
+        } catch (dev.samstevens.totp.exceptions.CodeGenerationException e) {
+            return java.util.OptionalLong.empty();
         }
-        return java.util.OptionalLong.empty();
     }
 
-    public boolean verifyCode(String secret, String code) {
-        return code != null && !code.isBlank() && codeVerifier.isValidCode(secret, code);
-    }
 }

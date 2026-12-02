@@ -30,7 +30,7 @@ export default defineConfig({
           'assets/jsx-runtime-*.js',
         ],
         navigateFallbackDenylist: [/^\/api\//],
-        // Map basemap tiles (Leaflet + CARTO/OSM). CacheFirst so the map keeps
+        // Map tiles (OpenStreetMap and Esri, through this server). CacheFirst so the map keeps
         // rendering offline once a given area has been viewed — the tiles are the
         // only part of the map that needs the network.
         runtimeCaching: [
@@ -43,7 +43,7 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/.*/i,
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/tiles/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'map-tiles',
@@ -58,6 +58,19 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+      // Map tiles go through this server, as nginx does in production.
+      '/tiles/osm': {
+        target: 'https://tile.openstreetmap.org',
+        changeOrigin: true,
+        rewrite: (path) => path.slice('/tiles/osm'.length),
+        headers: { 'User-Agent': 'SmartAlmaty tile proxy (development)' },
+      },
+      '/tiles/esri': {
+        target: 'https://server.arcgisonline.com',
+        changeOrigin: true,
+        rewrite: (path) => '/ArcGIS/rest/services/World_Imagery/MapServer/tile' + path.slice('/tiles/esri'.length),
+        headers: { 'User-Agent': 'SmartAlmaty tile proxy (development)' },
+      },
       // Matches docker-compose's NGINX proxy behavior in dev too, so the frontend
       // never needs to know the backend's real host:port.
       '/api': {

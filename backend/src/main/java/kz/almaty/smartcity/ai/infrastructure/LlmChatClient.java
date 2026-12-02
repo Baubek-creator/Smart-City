@@ -45,9 +45,14 @@ public class LlmChatClient {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
-    public LlmChatClient(AppAiProperties properties, ObjectMapper objectMapper) {
+    private final kz.almaty.smartcity.shared.security.OutboundAllowlist allowlist;
+
+    public LlmChatClient(AppAiProperties properties, ObjectMapper objectMapper,
+                         kz.almaty.smartcity.shared.security.OutboundAllowlist allowlist) {
+        this.allowlist = allowlist;
         this.properties = properties;
         this.objectMapper = objectMapper;
     }
@@ -129,7 +134,7 @@ public class LlmChatClient {
             body.put("text", Map.of("format", Map.of("type", "json_object")));
         }
 
-        HttpRequest request = HttpRequest.newBuilder(URI.create(properties.getOpenaiBaseUrl()))
+        HttpRequest request = HttpRequest.newBuilder(allowlist.uri(properties.getOpenaiBaseUrl()))
                 .timeout(Duration.ofSeconds(12))
                 .header("Authorization", "Bearer " + properties.getEffectiveApiKey())
                 .header("Content-Type", "application/json")
@@ -178,7 +183,7 @@ public class LlmChatClient {
         body.put("generationConfig", generationConfig);
 
         String url = properties.getGeminiBaseUrl() + "/models/" + properties.getChatModel() + ":generateContent";
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+        HttpRequest request = HttpRequest.newBuilder(allowlist.uri(url))
                 .timeout(Duration.ofSeconds(12))
                 .header("x-goog-api-key", properties.getEffectiveApiKey())
                 .header("content-type", "application/json")
@@ -220,7 +225,7 @@ public class LlmChatClient {
         body.put("system", system);
         body.put("messages", messages);
 
-        HttpRequest request = HttpRequest.newBuilder(URI.create(properties.getAnthropicBaseUrl()))
+        HttpRequest request = HttpRequest.newBuilder(allowlist.uri(properties.getAnthropicBaseUrl()))
                 .timeout(Duration.ofSeconds(12))
                 .header("x-api-key", properties.getEffectiveApiKey())
                 .header("anthropic-version", properties.getAnthropicVersion())

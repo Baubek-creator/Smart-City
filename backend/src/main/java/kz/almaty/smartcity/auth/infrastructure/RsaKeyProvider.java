@@ -33,6 +33,8 @@ public class RsaKeyProvider {
 
     private final PrivateKey privateKey;
     private final PublicKey publicKey;
+    /** Current and earlier verification keys by key id (ASVS 11.2.2). */
+    private final java.util.Map<String, PublicKey> verificationKeys = new java.util.HashMap<>();
 
     public RsaKeyProvider(AppSecurityProperties properties, Environment environment) {
         String priv = properties.getJwt().getPrivateKey();
@@ -63,13 +65,35 @@ public class RsaKeyProvider {
         } catch (Exception e) {
             throw new IllegalStateException("Failed to initialize JWT signing keys.", e);
         }
+        verificationKeys.put(keyIdOf(publicKey), publicKey);
+        String previous = properties.getJwt().getPreviousPublicKeys();
+        if (StringUtils.hasText(previous)) {
+            for (String encoded : previous.split(",")) {
+                if (encoded.isBlank()) continue;
+                try {
+                    PublicKey key = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(encoded.trim())));
+                    verificationKeys.put(keyIdOf(key), key);
+                } catch (Exception e) {
+                    throw new IllegalStateException("JWT_PREVIOUS_PUBLIC_KEYS contains an invalid key.", e);
+                }
+            }
+        }
+    }
+
+    /** The verification key a token names in its header, or null. */
+    public PublicKey verificationKey(String keyId) {
+        return keyId == null ? null : verificationKeys.get(keyId);
     }
 
     /** Short public fingerprint, so a rotated key is visible in the token header. */
     public String keyId() {
+        return keyIdOf(publicKey);
+    }
+
+    private static String keyIdOf(PublicKey key) {
         try {
             return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(publicKey.getEncoded())).substring(0, 16);
+                    .digest(key.getEncoded())).substring(0, 16);
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

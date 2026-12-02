@@ -30,6 +30,8 @@ public class SecurityAudit {
         UUID actor = CurrentUser.get().map(UserPrincipal::getUserId).orElse(null);
         jdbc.update("INSERT INTO audit.audit_log (actor_user_id,action,target_type,target_id,details,ip_address) VALUES (?,?,?,?,?,?)",
                 actor, action, targetType, target, details, address.current());
+        // A copy for the separate log store (ASVS 16.4.3).
+        log.info("AUDIT action={} actor={} target={}:{} details={}", action, actor, targetType, target, details);
     }
 
     /** Never lets a logging problem change the answer to the client. */
