@@ -43,8 +43,8 @@ dependencies {
 
     // API documentation (Swagger UI / OpenAPI) -- generated automatically from the
     // existing @RestController classes, no per-endpoint annotation work required.
-    // Exposed at /swagger-ui/index.html; SecurityConfig permits it explicitly below.
-    developmentOnly("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+    // Exposed at /swagger-ui/index.html in the dev profile; application-prod.yml switches it off.
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 
     // Security
     implementation("org.springframework.boot:spring-boot-starter-security")

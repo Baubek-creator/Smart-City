@@ -437,7 +437,13 @@
       "ACTIVE": "Active",
       "INACTIVE": "Disabled",
       "PENDING_ACTIVATION": "Awaiting confirmation"
-    }
+    },
+    "deleteTitle": "Delete complaint",
+    "deleteCta": "Delete complaint",
+    "deleteConfirm": "Delete complaint {{ref}} with its task, history and files? This cannot be undone.",
+    "deleteDone": "Complaint {{ref}} was deleted.",
+    "deleteNotYet": "Can be deleted from {{date}}: closed and rejected complaints are kept for 90 days.",
+    "deleteOnlyFinished": "Only a closed or rejected complaint can be deleted, 90 days after its last change."
   },
   "security": {
     "title": "Security",

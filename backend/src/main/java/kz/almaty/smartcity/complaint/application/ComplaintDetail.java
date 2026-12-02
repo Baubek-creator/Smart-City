@@ -35,13 +35,15 @@ public record ComplaintDetail(
         String urgency,
         Double aiConfidence,
         String aiRationale,
-        String duplicateOfReference
+        String duplicateOfReference,
+        /** From when an administrator may delete it; null while it is still being handled. Staff only. */
+        Instant deletableAfter
 ) {
     /** Triage data is for staff. */
     public ComplaintDetail forResident() {
         return new ComplaintDetail(id, referenceNumber, title, description, status, categoryCode, departmentId, districtId, latitude,
                 longitude, addressText, anonymous, rating, ratingComment, resolutionNote, createdAt, updatedAt, history, attachments,
-                List.of(), slaDueAt, null, null, null, null);
+                List.of(), slaDueAt, null, null, null, null, null);
     }
 
     public record StatusHistoryItem(ComplaintStatus fromStatus, ComplaintStatus toStatus, String note, Instant changedAt) {

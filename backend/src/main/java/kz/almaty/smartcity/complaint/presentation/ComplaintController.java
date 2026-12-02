@@ -136,6 +136,21 @@ public class ComplaintController {
         return ResponseEntity.noContent().build();
     }
 
+    private kz.almaty.smartcity.complaint.application.DeleteComplaintUseCase deleteComplaintUseCase;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void deleteUseCase(kz.almaty.smartcity.complaint.application.DeleteComplaintUseCase useCase) {
+        this.deleteComplaintUseCase = useCase;
+    }
+
+    /** Old finished complaints only; everything else answers 409 (see ComplaintRetention). */
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SYSTEM_ADMINISTRATOR')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        deleteComplaintUseCase.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/{id}/reassign")
     @PreAuthorize("hasAnyRole('DEPARTMENT_HEAD','SYSTEM_ADMINISTRATOR')")
     public ResponseEntity<Void> reassign(@PathVariable UUID id, @Valid @RequestBody ReassignDepartmentRequest request) {

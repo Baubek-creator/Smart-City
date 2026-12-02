@@ -41,9 +41,11 @@ export default function ComplaintQueuePage() {
   const [note, setNote] = useState('');
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [target, setTarget] = useState('');
   const canReassign = user?.role === 'DEPARTMENT_HEAD' || user?.role === 'SYSTEM_ADMINISTRATOR';
   const canUpdate = canReassign || user?.role === 'DEPARTMENT_STAFF';
+  const canDelete = user?.role === 'SYSTEM_ADMINISTRATOR';
 
   useEffect(() => {
     if (isCitywide || canReassign)
@@ -80,6 +82,7 @@ export default function ComplaintQueuePage() {
       setDetail(null);
       return;
     }
+    setNotice(null);
     setExpandedId(id);
     setDetail(null);
     setError(null);
@@ -105,6 +108,24 @@ export default function ComplaintQueuePage() {
       setDetail(refreshed);
       setNewStatus(refreshed.allowedStatuses[0] ?? '');
       setNote('');
+      load();
+    } catch (err) {
+      setError(errorMessage(err, t('fix.saveFailed')));
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  async function submitDelete() {
+    if (!detail) return;
+    if (!window.confirm(t('fix.deleteConfirm', { ref: detail.referenceNumber }))) return;
+    setUpdating(true);
+    setError(null);
+    try {
+      await complaintsApi.remove(detail.id);
+      setNotice(t('fix.deleteDone', { ref: detail.referenceNumber }));
+      setExpandedId(null);
+      setDetail(null);
       load();
     } catch (err) {
       setError(errorMessage(err, t('fix.saveFailed')));
@@ -169,6 +190,11 @@ export default function ComplaintQueuePage() {
       </div>
 
       {error && <p role="alert">{error}</p>}
+      {notice && (
+        <p role="status" className="hint" data-testid="delete-notice">
+          {notice}
+        </p>
+      )}
       {loading && items.length === 0 ? (
         <p className="hint">{t('common.loading')}</p>
       ) : items.length === 0 ? (
@@ -335,6 +361,37 @@ export default function ComplaintQueuePage() {
                                     {t('fix.reassign')}
                                   </button>
                                 </div>
+                              </div>
+                            )}
+                            {canDelete && (
+                              <div
+                                className="card"
+                                data-testid="delete-complaint"
+                                style={{ marginTop: '0.5rem' }}
+                              >
+                                <strong>{t('fix.deleteTitle')}</strong>
+                                {detail.deletableAfter && new Date(detail.deletableAfter) <= new Date() ? (
+                                  <div style={{ marginTop: '0.5rem' }}>
+                                    <button
+                                      type="button"
+                                      className="btn-danger"
+                                      onClick={submitDelete}
+                                      disabled={updating}
+                                    >
+                                      {t('fix.deleteCta')}
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <p className="hint" style={{ margin: '0.5rem 0 0' }}>
+                                    {detail.deletableAfter
+                                      ? t('fix.deleteNotYet', {
+                                          date: new Date(detail.deletableAfter).toLocaleDateString(
+                                            i18n.language,
+                                          ),
+                                        })
+                                      : t('fix.deleteOnlyFinished')}
+                                  </p>
+                                )}
                               </div>
                             )}
                             {detail.history.length > 0 && (

@@ -44,7 +44,7 @@ public class GetComplaintDetailUseCase {
         return duplicate == null ? d : new ComplaintDetail(d.id(), d.referenceNumber(), d.title(), d.description(), d.status(),
                 d.categoryCode(), d.departmentId(), d.districtId(), d.latitude(), d.longitude(), d.addressText(),
                 d.anonymous(), d.rating(), d.ratingComment(), d.resolutionNote(), d.createdAt(), d.updatedAt(), d.history(),
-                d.attachments(), d.allowedStatuses(), d.slaDueAt(), d.urgency(), d.aiConfidence(), d.aiRationale(), duplicate);
+                d.attachments(), d.allowedStatuses(), d.slaDueAt(), d.urgency(), d.aiConfidence(), d.aiRationale(), duplicate, d.deletableAfter());
     }
 
     /** Public tracking lookup (no auth) -- BR-CMP-08. Deliberately restricted to
@@ -98,7 +98,9 @@ public class GetComplaintDetailUseCase {
                 c.getCitizenId() == null, c.getRating(), c.getRatingComment(), c.getResolutionNote(),
                 c.getCreatedAt(), c.getUpdatedAt(), history, attachments,
                 c.getStatus().next().stream().filter(n -> n != kz.almaty.smartcity.complaint.domain.ComplaintStatus.ASSIGNED).sorted().toList(), c.getSlaDueAt(), c.getAiUrgency(), c.getAiConfidence(),
-                c.getAiRationale(), null);
+                c.getAiRationale(), null,
+                kz.almaty.smartcity.complaint.domain.ComplaintRetention.deletableAfter(c.getStatus(),
+                        history.isEmpty() ? c.getUpdatedAt() : history.getLast().changedAt()));
     }
 
     private ComplaintDetail.StatusHistoryItem toHistoryItem(StatusHistoryEntry e) {

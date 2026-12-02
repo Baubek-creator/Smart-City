@@ -70,7 +70,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, org.springframework.core.env.Environment environment) throws Exception {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(AbstractHttpConfigurer::disable)
@@ -79,7 +79,10 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         // Swagger UI / OpenAPI docs (Рисунок 6 в дипломе) -- read-only API
                         // documentation, safe to expose without a token in this dev/demo setup.
-                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").hasRole("SYSTEM_ADMINISTRATOR")
+                        // API documentation: open in development, absent in production (springdoc is disabled there).
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").access((currentUser, requestContext) ->
+                                new org.springframework.security.authorization.AuthorizationDecision(
+                                        environment.acceptsProfiles(org.springframework.core.env.Profiles.of("dev"))))
                         // Only the truly anonymous auth endpoints are public. Everything else
                         // under /api/auth/** (mfa/enroll, mfa/verify, logout, sessions) needs a
                         // valid — possibly mfaPending — bearer token, which is why they fall

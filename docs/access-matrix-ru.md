@@ -5,6 +5,7 @@
 | HTTP | Маршрут | Правило |
 |---|---|---|
 | DELETE | `/api/admin/users/{id}/sessions` | `hasRole('SYSTEM_ADMINISTRATOR')` |
+| DELETE | `/api/complaints/{id}` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/admin/audit` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/admin/users` | `hasRole('SYSTEM_ADMINISTRATOR')` |
 | GET | `/api/ai/chat/{sessionId}` | `permitAll()` |

@@ -76,6 +76,8 @@ export interface ComplaintDetail {
   aiConfidence: number | null;
   aiRationale: string | null;
   duplicateOfReference: string | null;
+  /** Staff only: from when an administrator may delete it; null while it is being handled. */
+  deletableAfter: string | null;
 }
 
 export interface PageResponse<T> {
@@ -130,6 +132,11 @@ export async function getById(id: string): Promise<ComplaintDetail> {
 
 export async function updateStatus(id: string, status: ComplaintStatus, note?: string): Promise<void> {
   await apiClient.patch(`/complaints/${id}/status`, { status, note });
+}
+
+/** Administrator only; the server refuses active and recent complaints with 409. */
+export async function remove(id: string): Promise<void> {
+  await apiClient.delete(`/complaints/${id}`);
 }
 
 export async function reassign(id: string, departmentId: string, note?: string): Promise<void> {

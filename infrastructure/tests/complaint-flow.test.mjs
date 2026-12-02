@@ -307,3 +307,29 @@ test('an invited employee chooses the password and loses access when disabled', 
     await request('/users/me', 401, { token: verified.accessToken });
   }
 });
+
+test('only an administrator deletes, and only old finished complaints', async () => {
+  const admin = await staffToken('admin@smartalmaty.kz');
+  const staff = await staffToken();
+  const closed = await (await request('/complaints?status=CLOSED&size=100', 200, { token: admin })).json();
+  let old;
+  for (const item of closed.items) {
+    const detail = await (await request('/complaints/' + item.id, 200, { token: admin })).json();
+    if (detail.deletableAfter && new Date(detail.deletableAfter) < new Date()) { old = detail; break; }
+  }
+  assert.ok(old, 'the demo data has closed complaints older than 90 days');
+  await request('/complaints/' + old.id, 403, { method: 'DELETE', token: staff });
+  await request('/complaints/' + old.id, 204, { method: 'DELETE', token: admin });
+  await request('/complaints/' + old.id, 404, { token: admin });
+  await request('/complaints/' + old.id, 404, { method: 'DELETE', token: admin });
+
+  const fresh = await (
+    await request('/complaints', 201, {
+      method: 'POST',
+      json: { categoryCode: 'ROAD_SURFACE', title: 'Fresh pothole', description: 'Still being handled', latitude: 43.252, longitude: 76.9057 },
+    })
+  ).json();
+  const active = await (await request('/complaints/' + fresh.complaintId, 200, { token: admin })).json();
+  assert.equal(active.deletableAfter, null, 'an active complaint has no deletion date');
+  await request('/complaints/' + fresh.complaintId, 409, { method: 'DELETE', token: admin });
+});
