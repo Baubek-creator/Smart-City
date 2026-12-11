@@ -30,7 +30,7 @@ repositories {
     mavenCentral()
 }
 
-val jjwtVersion = "0.12.6"
+val jjwtVersion = "0.13.0"
 val totpVersion = "1.7.1"
 val bucket4jVersion = "8.10.1"
 val archunitVersion = "1.3.0"
